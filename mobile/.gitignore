@@ -1,6 +1,7 @@
 node_modules/
 .expo/
 .expo-home/
+.eas-home/
 .gradle-user/
 dist/
 android/
