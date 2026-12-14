@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=2">
+  <link rel="stylesheet" href="finzoni-app.css?v=3">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -268,42 +268,33 @@
           </section>
 
           <div class="fz-finance-layout summary-grid" id="summaryCards">
-            <section class="fz-balance-panel" id="dashSaldoBancoCard" aria-label="Saldo controlado no Itaú">
+            <section class="fz-balance-panel" id="dashSaldoBancoCard" aria-label="Saldo anotado no Itaú">
               <div class="fz-balance-topline">
                 <span class="fz-account-chip"><span class="fz-bank-symbol" aria-hidden="true">I</span> Conta Itaú <span class="fz-account-type">· Controle manual</span></span>
                 <button class="fz-balance-visibility" type="button" onclick="app.togglePrivacy()" title="Mostrar ou ocultar valores" aria-label="Alternar privacidade dos valores">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
-              <div class="fz-balance-caption">Saldo em conta</div>
+              <div class="fz-balance-caption">Saldo anotado</div>
               <div class="fz-balance-amount card-value" id="dashSaldoBanco" aria-live="polite">—</div>
+              <div class="fz-account-footnote" id="dashSaldoBancoData">Saldo manual, sem conexão com o banco</div>
               <div class="fz-balance-footer">
                 <div class="fz-balance-secondary">
-                  <span>Após contas pendentes</span>
+                  <span>Sobra estimada</span>
                   <strong id="fzSaldoLivre">—</strong>
                 </div>
                 <span class="fz-balance-divider" aria-hidden="true"></span>
                 <div class="fz-balance-secondary">
-                  <span>Contas a pagar</span>
+                  <span>Até o próximo pagamento</span>
                   <strong id="fzSaldoReservado">—</strong>
                 </div>
               </div>
-              <div class="fz-account-footnote" id="dashSaldoBancoData">Saldo informado, sem sincronização automática</div>
+              <p class="fz-cash-explanation" id="fzCashExplanation"></p><button type="button" class="fz-cash-edit" id="fzCashEdit" onclick="app.openWebCashEditor()">Atualizar saldo e data</button>
             </section>
 
-            <nav class="fz-quick-actions" aria-label="Ações rápidas">
-              <button class="fz-action" type="button" onclick="document.getElementById('btnAddGastoVar')?.click()">
-                <span class="fz-action-icon out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Nova saída</span>
-              </button>
-              <button class="fz-action" type="button" onclick="document.getElementById('btnAddReceita')?.click()">
-                <span class="fz-action-icon in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 7 7 17M16 17H7V8"/></svg></span><span>Nova entrada</span>
-              </button>
-              <button class="fz-action" type="button" onclick="document.getElementById('nav-despesas')?.click()">
-                <span class="fz-action-icon bills" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>Contas</span>
-              </button>
-              <button class="fz-action" type="button" onclick="document.getElementById('nav-investimentos')?.click()">
-                <span class="fz-action-icon goals" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Objetivos</span>
-              </button>
+            <nav class="fz-home-actions" aria-label="Ações rápidas">
+              <button class="fz-home-primary" type="button" onclick="document.getElementById('fzRegisterDialog').showModal()">+ Registrar</button>
+              <button class="fz-home-secondary" type="button" onclick="app.consultarIA()">Abrir Zoni</button>
             </nav>
 
             <section class="fz-month-summary" aria-label="Resumo mensal">
@@ -328,21 +319,32 @@
             </section>
 
             <div class="fz-main-sections">
+              <section class="fz-income-card" aria-labelledby="fzIncomeTitle">
+                <div class="fz-section-head"><div><span class="fz-section-kicker">RECEBIDO × PREVISTO</span><h3 id="fzIncomeTitle">Entradas do mês</h3></div>
+                  <button class="fz-link" type="button" onclick="document.getElementById('nav-receitas').click()">Ver entradas <span aria-hidden="true">↗</span></button></div>
+                <div id="fzIncomeList" class="fz-bills-list"></div>
+                <p class="fz-card-footnote">Recebido = entradas registradas, não extrato. Produção, previsão e benefícios não são somados ao saldo Itaú.</p>
+              </section>
+              <section class="fz-bills-card" aria-labelledby="fzBillsTitle">
+                <div class="fz-section-head">
+                  <div><span class="fz-section-kicker">PENDÊNCIAS PRIMEIRO</span><h3 id="fzBillsTitle">Próximas contas</h3></div>
+                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas').click()">Ver contas <span aria-hidden="true">↗</span></button>
+                </div>
+                <div id="fzBillsList" class="fz-bills-list"><p class="fz-empty">Carregando contas...</p></div>
+                <div class="fz-bill-links"><span>Fonte: registros do FinZoni</span><button class="fz-link" type="button" onclick="document.getElementById('nav-cartoes').click()">Ver faturas ↗</button></div>
+              </section>
               <section class="fz-feed-card" aria-labelledby="fzTransactionsTitle">
                 <div class="fz-section-head">
                   <div><span class="fz-section-kicker">SEU DIA A DIA</span><h3 id="fzTransactionsTitle">Últimos lançamentos</h3></div>
-                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas')?.click()">Ver todos <span aria-hidden="true">↗</span></button>
+                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas').click()">Ver gastos ↗</button>
                 </div>
                 <div id="fzTransactionsList" class="fz-activity-list"><p class="fz-empty">Carregando lançamentos...</p></div>
-                <div class="fz-card-footnote">Movimentações cadastradas no FinZoni; não é extrato bancário.</div>
+                <div class="fz-card-footnote">Movimentações cadastradas no FinZoni, não extrato bancário.</div>
               </section>
-
-              <section class="fz-bills-card" aria-labelledby="fzBillsTitle">
-                <div class="fz-section-head">
-                  <div><span class="fz-section-kicker">ORGANIZAÇÃO</span><h3 id="fzBillsTitle">Próximas contas</h3></div>
-                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas')?.click()">Ver contas <span aria-hidden="true">↗</span></button>
-                </div>
-                <div id="fzBillsList" class="fz-bills-list"><p class="fz-empty">Carregando contas...</p></div>
+              <section class="fz-reconcile-card" aria-labelledby="fzReconcileTitle">
+                <div class="fz-section-head"><div><span class="fz-section-kicker">CONCILIAÇÃO</span><h3 id="fzReconcileTitle">Conferir</h3></div></div>
+                <div id="fzReconcileList" class="fz-bills-list"></div>
+                <div class="fz-bill-links"><span>Despezzas não é sincronizado aqui.</span><a class="fz-link" href="https://despezzas.com/transactions" target="_blank" rel="noopener noreferrer">Comparar no Despezzas ↗</a></div>
               </section>
             </div>
 
@@ -1782,6 +1784,36 @@
   </button>
 
 
+  <dialog class="fz-home-dialog" id="fzRegisterDialog" aria-labelledby="fzRegisterTitle">
+    <h2 id="fzRegisterTitle">O que você quer registrar?</h2>
+    <div class="fz-register-options">
+      <button type="button" onclick="app.openWebQuickEntry('expense')">Despesa</button>
+      <button type="button" onclick="app.openWebQuickEntry('income')">Entrada ou Pix recebido</button>
+      <button type="button" onclick="app.openWebQuickEntry('work')">Diária ou produção</button>
+      <button type="button" onclick="app.openWebQuickEntry('goal')">Aporte para uma meta</button>
+      <button type="button" onclick="app.openWebQuickEntry('reserve')">Movimento na reserva</button>
+    </div>
+    <form method="dialog"><button class="btn btn-ghost" type="submit">Fechar</button></form>
+  </dialog>
+  <dialog class="fz-home-dialog" id="fzGoalDialog" aria-labelledby="fzPickGoalTitle">
+    <h2 id="fzPickGoalTitle">Em qual meta?</h2>
+    <div class="fz-register-options" id="fzGoalList"></div>
+    <form method="dialog"><button class="btn btn-ghost" type="submit">Cancelar</button></form>
+  </dialog>
+  <dialog class="fz-home-dialog" id="fzCashDialog" aria-labelledby="fzCashTitle">
+    <h2 id="fzCashTitle">Saldo anotado e próximo pagamento</h2>
+    <p>Informe apenas o dinheiro disponível na conta. Não inclua reservas, metas, benefícios nem valores ainda não recebidos.</p>
+    <form onsubmit="app.saveWebCashEditor(event)">
+      <label>Saldo Itaú disponível (R$)<input class="form-input" id="fzCashInput" type="number" step="0.01" inputmode="decimal" placeholder="Deixe em branco para manter"></label>
+      <label>Data do saldo, se alterado<input class="form-input" id="fzCashDate" type="date"></label>
+      <label>Data prevista do próximo pagamento<input class="form-input" id="fzPayDate" type="date"></label>
+      <small>Sem uma data, a sobra até o próximo pagamento não é calculada.</small>
+      <div class="fz-dialog-buttons">
+        <button class="btn btn-ghost" type="button" onclick="document.getElementById('fzCashDialog').close()">Cancelar</button>
+        <button class="btn btn-primary" id="fzCashSave" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
   <nav class="fz-bottom-nav" aria-label="Menu principal do FinZoni">
     <button type="button" class="fz-bottom-item" data-fz-tab="dashboard" onclick="document.getElementById('nav-dashboard')?.click()" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg><span>Início</span></button>
     <button type="button" class="fz-bottom-item" data-fz-tab="despesas" onclick="document.getElementById('nav-despesas')?.click()" aria-label="Despesas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M8 7h9v9"/><path d="M4 4h16v16H4z" opacity=".28"/></svg><span>Gastos</span></button>
@@ -1799,7 +1831,8 @@
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="zoni-context.js?v=353"></script>
-  <script src="app.js?v=381"></script>
+  <script src="finzoni-home.js?v=1"></script>
+  <script src="app.js?v=382"></script>
 </body>
 </html>
 
