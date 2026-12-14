@@ -418,17 +418,46 @@ function showToast(msg, type = 'info') {
   setTimeout(() => toast.remove(), 3000);
 }
 
+let stopZoniViewport = null;
+let zoniOpener = null;
+
+function followZoniViewport(modal) {
+  const viewport = window.visualViewport;
+  if (!viewport) return () => {};
+  const props = ['--zoni-visible-height', '--zoni-visible-width', '--zoni-visible-top', '--zoni-visible-left'];
+  const sync = () => {
+    const geometry = [viewport.height, viewport.width, viewport.offsetTop, viewport.offsetLeft];
+    if (!geometry.every(Number.isFinite) || geometry[0] <= 0 || geometry[1] <= 0) return;
+    props.forEach((name, i) => modal.style.setProperty(name, Math.round(geometry[i]) + 'px'));
+    modal.classList.toggle('zoni-short-viewport', viewport.height < 440);
+  };
+  sync();
+  viewport.addEventListener('resize', sync, { passive: true });
+  viewport.addEventListener('scroll', sync, { passive: true });
+  return () => {
+    viewport.removeEventListener('resize', sync);
+    viewport.removeEventListener('scroll', sync);
+    props.forEach(name => modal.style.removeProperty(name));
+    modal.classList.toggle('zoni-short-viewport', false);
+  };
+}
+
 function openModal(id) {
   const modal = document.getElementById(id);
   if (!modal) return;
-  modal.classList.add('show');
-  if (id === 'modalIA') {
+  if (id === 'modalIA' && !stopZoniViewport) {
+    zoniOpener = document.activeElement;
+    stopZoniViewport = followZoniViewport(modal);
     document.body.classList.add('zoni-chat-open');
     requestAnimationFrame(() => {
-      const input = document.getElementById('iaChatInput');
-      if (input) input.focus({ preventScroll: true });
+      if (!stopZoniViewport) return;
+      // On touch screens let the person decide when to bring up the keyboard.
+      const compact = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+      const focus = document.getElementById(compact ? 'zoniCloseButton' : 'iaChatInput');
+      focus?.focus({ preventScroll: true });
     });
   }
+  modal.classList.add('show');
 }
 
 function closeModal(id) {
@@ -436,11 +465,18 @@ function closeModal(id) {
   if (!modal) return;
   modal.classList.remove('show');
   if (id === 'modalIA') {
+    stopZoniViewport?.();
+    stopZoniViewport = null;
     document.body.classList.remove('zoni-chat-open');
     document.getElementById('btnAudioIA')?.classList.remove('is-recording');
+    zoniOpener?.focus({ preventScroll: true });
+    zoniOpener = null;
   }
 }
 
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && stopZoniViewport) closeModal('modalIA');
+});
 
 // ── MAIN APP ──
 class App {
