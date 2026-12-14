@@ -541,7 +541,6 @@ body {
     background: var(--fz-primary-soft);
   }
   .fab-ia { bottom: calc(87px + env(safe-area-inset-bottom, 0px)) !important; }
-  body[data-active-tab="dashboard"] .fab-ia { display: none !important; }
 }
 @media (max-width: 380px) {
   #tab-dashboard .fz-account-type { display: none; }
@@ -931,3 +930,93 @@ body {
   #tab-dashboard .fz-bill-row { min-height: 47px; gap: 8px; }
   #tab-dashboard :is(.fz-bills-card,.fz-income-card,.fz-feed-card,.fz-reconcile-card) { padding: 13px; }
 }
+
+
+/* Zoni is a sibling of the tabs; the mobile navigation must never cover it. */
+.modal-overlay.show { z-index: 3400; }
+#modalIA.show { z-index: 3700; }
+#toastContainer { z-index: 3900; }
+.fab-ia {
+  position: fixed;
+  z-index: 2900 !important;
+  display: inline-flex;
+  width: auto !important;
+  min-width: 84px !important;
+  min-height: 48px;
+  padding: 0 12px !important;
+  gap: 6px;
+  font: 700 .8rem/1 system-ui, sans-serif;
+  border-radius: 999px;
+}
+.fab-ia:focus-visible { outline: 2px solid var(--fz-primary); outline-offset: 3px; }
+body.zoni-chat-open { overflow: hidden; }
+body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
+#modalIA .zoni-chat-history { min-block-size: 0; }
+#modalIA .zoni-composer-area { position: relative; flex: 0 0 auto; }
+#modalIA .zoni-chat-input { font-size: 16px; }
+
+@media (max-width: 768px), (pointer: coarse) {
+  #modalIA.show {
+    position: fixed;
+    top: var(--zoni-visible-top, 0px);
+    left: var(--zoni-visible-left, 0px);
+    right: auto;
+    bottom: auto;
+    width: var(--zoni-visible-width, 100%);
+    height: var(--zoni-visible-height, 100dvh);
+    min-height: 0;
+    padding: 0 !important;
+    align-items: stretch !important;
+    overflow: hidden;
+  }
+  #modalIA > .zoni-modal {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box;
+  }
+  #modalIA .zoni-header { flex-shrink: 0; padding-top: max(9px, env(safe-area-inset-top)); }
+  #modalIA .zoni-chat-history { flex: 1 1 0; overflow-y: auto; }
+  #modalIA .zoni-composer-area {
+    padding: 8px max(9px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+  }
+  #modalIA.zoni-short-viewport .zoni-header { padding-block: 6px; gap: 4px; flex-wrap: nowrap; align-items: center; }
+  #modalIA.zoni-short-viewport .zoni-identity { flex: 1 1 auto; }
+  #modalIA.zoni-short-viewport .zoni-context-label,
+  #modalIA.zoni-short-viewport .zoni-avatar,
+  #modalIA.zoni-short-viewport .zoni-composer-hint { display: none; }
+  #modalIA.zoni-short-viewport .zoni-header-actions { width: auto; display: flex; flex-shrink: 0; gap: 3px; }
+  #modalIA.zoni-short-viewport .zoni-persona-select { max-width: 90px; }
+  #modalIA.zoni-short-viewport .zoni-chat-input { max-height: 72px; }
+}
+
+#tab-cartoes #btnNovaCompraCartao,
+#tab-cartoes #btnPagarFatura,
+#modalCartao #btnSalvarCartao,
+#modalCompraCartao #btnSalvarCompraCartao,
+#tab-dashboard .fz-home-primary {
+  color: #fff !important;
+  background: #314bbd !important;
+  border: 1px solid #314bbd !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+#tab-cartoes #btnNovaCompraCartao:hover,
+#tab-cartoes #btnPagarFatura:hover,
+#modalCartao #btnSalvarCartao:hover,
+#modalCompraCartao #btnSalvarCompraCartao:hover,
+#tab-dashboard .fz-home-primary:hover { background: #233894 !important; }
+#tab-cartoes :is(#btnAddCartao, .wallet-card-edit) {
+  color: #14234d !important;
+  background: #f5f7ff !important;
+  border: 1px solid #a6b5d9 !important;
+  -webkit-text-fill-color: currentColor;
+}
+#tab-cartoes :is(#btnAddCartao, .wallet-card-edit):hover { background: #e4ebff !important; }
+#tab-cartoes .wallet-card-edit { min-height: 40px; padding: 6px 12px; font-weight: 700; }
+#tab-cartoes .wallet-card-edit:focus-visible { outline: 2px solid #172952; outline-offset: 2px; }

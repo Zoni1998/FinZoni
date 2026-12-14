@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>FinZoni — Seu dinheiro, em ordem</title>
   <meta name="description"
     content="Ferramenta completa de gestão financeira pessoal com controle de receitas, despesas, diárias e investimentos.">
@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=3">
+  <link rel="stylesheet" href="finzoni-app.css?v=4">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -915,7 +915,7 @@
             </div>
             <div class="wallet-header-actions">
               <button class="btn btn-outline" id="btnAddCartao">+ Cartão</button>
-              <button class="btn btn-primary btn-premium-glow" id="btnNovaCompraCartao">+ Nova Despesa</button>
+              <button class="btn btn-primary" id="btnNovaCompraCartao">+ Nova Despesa</button>
             </div>
           </div>
 
@@ -1718,7 +1718,7 @@
             <span>Limpar</span>
           </button>
 
-          <button class="zoni-header-button zoni-close-button" onclick="closeModal('modalIA')" title="Fechar Zoni" aria-label="Fechar Zoni">
+          <button id="zoniCloseButton" class="zoni-header-button zoni-close-button" onclick="closeModal('modalIA')" title="Fechar Zoni" aria-label="Fechar Zoni">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
             </svg>
@@ -1761,7 +1761,7 @@
           </button>
 
           <div class="zoni-input-shell">
-            <textarea id="iaChatInput" class="zoni-chat-input" rows="1" maxlength="1200"
+            <textarea id="iaChatInput" class="zoni-chat-input" aria-label="Mensagem para o Zoni" rows="1" maxlength="1200"
               placeholder="Mensagem para o Zoni..."
               oninput="app.resizeIAInput(this)"
               onkeydown="app.handleIAInputKeydown(event)"></textarea>
@@ -1778,9 +1778,10 @@
     </div>
   </div>
 
-  <!-- Assistente opcional; foco da tela inicial é o dinheiro. -->
+  <!-- Assistente fixo, acessível em todas as seções. -->
   <button class="fab-ia" onclick="app.consultarIA()" title="Abrir assistente financeiro" aria-label="Abrir assistente financeiro">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5A8.9 8.9 0 0 1 7 18.8L3 21l1.2-4.6A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 11.5h8M8 15h5"/></svg>
+    <span aria-hidden="true">Zoni</span>
   </button>
 
 
@@ -1832,7 +1833,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="zoni-context.js?v=353"></script>
   <script src="finzoni-home.js?v=1"></script>
-  <script src="app.js?v=382"></script>
+  <script src="app.js?v=383"></script>
 </body>
 </html>
 
