@@ -2886,48 +2886,131 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
 
 
   // A tela inicial usa os próprios registros do FinZoni, sem simular extrato bancário.
-  renderFinanceHome(month, saldoBanco, resumo) {
+  openWebQuickEntry(kind) {
+    document.getElementById('fzRegisterDialog')?.close();
+    const today = window.FinZoniHome.localToday();
+    const current = Number(today.slice(0, 4)) === Number(this.dm.data.year) && Number(today.slice(5, 7)) === this.currentMonth;
+    const btn = { expense: 'btnAddGastoVar', income: 'btnAddReceita', reserve: 'btnAddReserva' }[kind];
+    if (btn) {
+      document.getElementById(btn)?.click();
+      const dateId = { expense: 'gastoVarData', income: 'receitaData', reserve: 'reservaData' }[kind];
+      if (current && dateId) document.getElementById(dateId).value = today;
+    } else if (kind === 'work') {
+      if (current) this.openDayModal(Number(today.slice(8)));
+      else document.getElementById('nav-diarias')?.click();
+    } else if (kind === 'goal') {
+      const goals = this.dm.data.metas || [];
+      if (!goals.length) { document.getElementById('nav-investimentos')?.click(); return; }
+      const picker = document.getElementById('fzGoalDialog');
+      const list = document.getElementById('fzGoalList');
+      list.replaceChildren();
+      for (const goal of goals) {
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.textContent = String(goal.nome || 'Meta');
+        action.onclick = () => { picker.close(); this.openUpdateMeta(goal.id); };
+        list.append(action);
+      }
+      picker.showModal();
+    }
+  }
+
+  openWebCashEditor() {
+    const today = window.FinZoniHome.localToday();
+    document.getElementById('fzCashInput').value = '';
+    document.getElementById('fzCashDate').max = today;
+    document.getElementById('fzCashDate').value = today;
+    document.getElementById('fzPayDate').min = today;
+    const next = this.dm.data.perfil?.fzProximoPagamento;
+    document.getElementById('fzPayDate').value = next && next >= today ? next : '';
+    document.getElementById('fzCashDialog').showModal();
+  }
+
+  async saveWebCashEditor(e) {
+    e.preventDefault();
+    const btn = document.getElementById('fzCashSave');
+    if (btn.disabled) return;
+    const raw = document.getElementById('fzCashInput').value.trim();
+    const amount = Number(raw);
+    const date = document.getElementById('fzCashDate').value;
+    const next = document.getElementById('fzPayDate').value;
+    const home = window.FinZoniHome;
+    const today = home.localToday();
+    if ((raw && (!Number.isFinite(amount) || Math.abs(amount) >= 1e12 || !home.validDate(date) || date > today)) ||
+        (next && (!home.validDate(next) || next < today))) {
+      showToast('Confira o valor e as datas.', 'error');
+      return;
+    }
+    const data = this.dm.data;
+    const oldCash = data.saldoBancarioConfirmado;
+    const oldNext = data.perfil.fzProximoPagamento;
+    if (raw) data.saldoBancarioConfirmado = { ...oldCash, valor: Math.round(amount * 100) / 100, data: date, atualizacao: date };
+    data.perfil.fzProximoPagamento = next;
+    btn.disabled = true;
+    try {
+      if (!(await this.dm.saveNow())) {
+        data.saldoBancarioConfirmado = oldCash;
+        data.perfil.fzProximoPagamento = oldNext;
+        showToast('Não consegui gravar na nuvem. Tente de novo.', 'error');
+        return;
+      }
+      document.getElementById('fzCashDialog').close();
+      this.renderDashboard();
+      showToast('Planejamento atualizado.', 'success');
+    } finally { btn.disabled = false; }
+  }
+
+  renderFinanceHome(month) {
     const data = this.dm.data;
     const mes = this.dm.getMonth(month);
     if (!mes) return;
     const currentPrefix = String(data.year || YEAR) + '-' + String(month).padStart(2, '0');
-    const valido = saldoBanco && saldoBanco.valor !== undefined && saldoBanco.valor !== null &&
-      Number.isFinite(Number(saldoBanco.valor));
-    const bankValue = valido ? Number(saldoBanco.valor) : null;
-    const pendingAmount = Number(resumo.pendente) || 0;
-    const now = new Date();
-    const selectedPeriodIsCurrent = month === now.getMonth() + 1 && Number(data.year || YEAR) === now.getFullYear();
-    const livre = document.getElementById('fzSaldoLivre');
-    const reservado = document.getElementById('fzSaldoReservado');
-    if (livre) {
-      livre.textContent = valido && selectedPeriodIsCurrent ? formatCurrency(bankValue - pendingAmount) : '—';
-      livre.title = 'Projeção: saldo controlado menos contas pendentes cadastradas';
-    }
-    if (reservado) reservado.textContent = formatCurrency(pendingAmount);
-
-    const pendingBills = (mes.gastosFixos || [])
-      .filter(item => item && !item.pago)
-      .map(item => ({
-        nome: String(item.descricao || 'Conta'),
-        valor: Number(item.valor || 0) / (item.compartilhado ? 2 : 1),
-        vencimento: Number.parseInt(item.vencimento, 10)
-      }))
-      .filter(item => Number.isFinite(item.valor))
-      .sort((a, b) => (Number.isFinite(a.vencimento) ? a.vencimento : 99) -
-                      (Number.isFinite(b.vencimento) ? b.vencimento : 99));
-    const bills = document.getElementById('fzBillsList');
+    const home = window.FinZoniHome;
+    if (!home) return;
+    const state = home.summary(data, month);
+    const el = id => document.getElementById(id);
+    const put = (id, value) => { const node = el(id); if (node) node.textContent = value; };
+    put('dashSaldoBanco', state.cash === null ? '—' : formatCurrency(state.cash));
+    put('dashSaldoBancoData', state.balanceDate
+      ? 'Anotado em ' + formatDate(state.balanceDate) + (state.fresh ? '' : ' · confira o saldo') : 'Sem data confirmada · controle manual');
+    put('fzSaldoLivre', state.estimate === null ? '—' : formatCurrency(state.estimate));
+    put('fzSaldoReservado', state.dueSoon === null ? '—' : formatCurrency(state.dueSoon));
+    put('fzCashExplanation', !state.current ? 'Este saldo é uma referência atual, não o saldo histórico do mês.'
+      : !state.fresh ? 'Atualize o saldo anotado para exibir a sobra estimada.'
+      : !state.horizon ? 'Defina a data do próximo pagamento para estimar a sobra.'
+      : !state.hasCoverage ? 'A data informada está fora do período de contas disponível.'
+      : 'Até ' + home.shortDate(state.horizon) + ': saldo anotado menos contas com vencimento. Não inclui contas sem data nem valores a receber.');
+    const bills = el('fzBillsList');
     if (bills) {
-      bills.innerHTML = pendingBills.length
-        ? pendingBills.slice(0, 5).map(item => {
-          const dia = Number.isFinite(item.vencimento) && item.vencimento >= 1 && item.vencimento <= 31
-            ? 'Dia ' + String(item.vencimento).padStart(2, '0') : 'Sem data';
-          return '<div class="fz-bill-row">' +
-            '<span class="fz-bill-date">' + escapeHTML(dia) + '</span>' +
-            '<span class="fz-bill-name">' + escapeHTML(item.nome) + '</span>' +
-            '<strong>' + formatCurrency(item.valor) + '</strong></div>';
-        }).join('')
-        : '<p class="fz-empty">Nenhuma conta pendente neste mês.</p>';
+      const chosen = state.bills.slice(0, 5);
+      bills.innerHTML = chosen.length ? chosen.map(row => '<div class="fz-bill-row">' +
+        '<span class="fz-bill-date">' + escapeHTML(home.shortDate(row.due)) + '</span>' +
+        '<div class="fz-bill-copy"><span class="fz-bill-name">' + escapeHTML(row.name) + '</span>' +
+        '<small class="fz-flag ' + (row.paid ? 'is-paid' : row.overdue ? 'is-late' : '') + '">' +
+        escapeHTML(row.status + (row.shared ? ' · sua parte' : '') + (row.overdue && row.auto ? ' · débito automático' : '')) +
+        '</small></div><strong>' + escapeHTML(formatCurrency(row.amount)) + '</strong></div>').join('')
+        : '<p class="fz-empty">Nenhuma conta com valor neste mês.</p>';
+      if (state.undatedCount || state.overdueOutsideCount) bills.innerHTML += '<p class="fz-card-footnote">' +
+        [state.undatedCount ? state.undatedCount + ' sem vencimento definido' : '',
+          state.overdueOutsideCount ? state.overdueOutsideCount + ' pendente(s) de meses anteriores' : ''].filter(Boolean).join(' · ') + '</p>';
     }
+    const income = el('fzIncomeList');
+    if (income) {
+      const categories = [['Gnosis / CMS Catiri', state.income.gnosis], ['Benefícios', state.income.benefits],
+        ['Advance', state.income.advance], ['Outras entradas', state.income.other]];
+      const lines = categories.filter(([, amount]) => amount !== 0);
+      const renderLine = (label, amount) => '<div class="fz-mini-row"><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(formatCurrency(amount)) + '</strong></div>';
+      income.innerHTML = (lines.length ? lines.map(([label, amount]) => renderLine(label + ' · recebido', amount)).join('')
+        : '<p class="fz-empty">Nenhuma entrada recebida registrada neste mês.</p>') +
+        renderLine('Produção registrada · não é recebimento', this.calcProducaoDoMes(month)) +
+        renderLine('Previsão de produção', this.calcForecast(month));
+    }
+    const review = el('fzReconcileList');
+    if (review) review.innerHTML = state.duplicates.length ? state.duplicates.slice(0, 4).map(row =>
+      '<div class="fz-mini-row"><span>' + escapeHTML(row.label + ' · ' + home.shortDate(row.date) + ' · ' + row.count + ' iguais') +
+      '</span><strong>' + escapeHTML(formatCurrency(row.amount)) + '</strong></div>').join('') +
+      '<p class="fz-card-footnote">São possíveis duplicidades; confirme no extrato antes de corrigir.</p>' :
+      '<p class="fz-empty">Sem lançamentos iguais no FinZoni neste mês. Diferenças entre apps pedem conferência no extrato.</p>';
 
     // Não usar vencimento das contas fixas como se fosse data de débito.
     // Listar somente lançamentos com datas reais cadastradas.
@@ -3019,27 +3102,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     document.getElementById('dashFaltaPagar').textContent = formatCurrency(resumo.pendente);
     document.getElementById('dashSalarioDisponivel').textContent = formatCurrency(salarioDisponivel);
     
-    // Saldo controlado do Itaú informado pelo titular (sem sincronização bancária).
-    // Não confundir com o saldo previsto do orçamento nem descontar novamente despesas já aplicadas.
-    const saldoBanco = this.dm.data.saldoBancarioConfirmado;
-    const saldoBancoCard = document.getElementById('dashSaldoBancoCard');
-    if (saldoBancoCard) {
-      const valido = saldoBanco && saldoBanco.valor !== null && saldoBanco.valor !== undefined && Number.isFinite(Number(saldoBanco.valor));
-      // Mostra o card principal mesmo se ainda não houver saldo cadastrado.
-      saldoBancoCard.style.display = '';
-      if (valido) {
-        const bancoValue = Number(saldoBanco.valor);
-        document.getElementById('dashSaldoBanco').textContent = formatCurrency(bancoValue);
-        document.getElementById('dashSaldoBanco').className = 'card-value fz-balance-amount ' + (bancoValue >= 0 ? 'value-positive' : 'value-negative');
-        const rotulo = document.getElementById('dashSaldoBancoData');
-        rotulo.textContent = 'Controle atualizado em ' + (saldoBanco.atualizacao || saldoBanco.data || 'data não informada') + ' · sem conexão bancária automática';
-      } else {
-        document.getElementById('dashSaldoBanco').textContent = '—';
-        document.getElementById('dashSaldoBancoData').textContent = 'Informe o saldo inicial da conta para começar a acompanhar';
-      }
-    }
-
-    this.renderFinanceHome(m, saldoBanco, resumo);
+    this.renderFinanceHome(m);
 
     // Check if the old dashSaldo exists
     const dashSaldoEl = document.getElementById('dashSaldo');
@@ -3970,7 +4033,9 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
           <td class="text-right value-negative">${formatCurrency(minhaParte)}</td>
           <td class="text-center">
             <input type="checkbox" ${g.pago ? 'checked' : ''}
-              onchange="app.updateGastoFixo('', 'pago', this.checked, ${recordIndex})">
+              aria-label="Pago: ${escapeHTML(g.descricao)}" onchange="app.updateGastoFixo('', 'pago', this.checked, ${recordIndex})">
+            <br><label class="fz-expense-auto"><input type="checkbox" ${g.debitoAutomatico === true ? 'checked' : ''}
+              onchange="app.updateGastoFixo('', 'debitoAutomatico', this.checked, ${recordIndex})">Débito automático</label>
           </td>
           <td>
             <button class="btn-icon" onclick="app.deleteGastoFixo('', ${recordIndex})" title="Remover" aria-label="Remover despesa fixa">&#128465;</button>
@@ -4092,13 +4157,13 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       else if (field === 'vencimento') {
         g[field] = value;
       }
-      else if (field === 'pago' || field === 'compartilhado') {
+      else if (field === 'pago' || field === 'compartilhado' || field === 'debitoAutomatico') {
         g[field] = (value === true || value === 'true');
       }
       else {
         g[field] = value;
       }
-      if (field === 'pago' || field === 'compartilhado') {
+      if (field === 'pago' || field === 'compartilhado' || field === 'debitoAutomatico') {
         // Reflect the change immediately and persist this exact state before
         // allowing a later save to overtake it.
         this.renderDespesas();

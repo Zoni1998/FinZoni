@@ -872,3 +872,62 @@ body {
   color: var(--fz-muted);
 }
 #tab-cartoes .wallet-automatic-info:empty { display: none; }
+
+/* Web home: decision-first on a phone, comparison-first on a wide screen. */
+#tab-dashboard .fz-finance-layout.summary-grid { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+#tab-dashboard #dashSaldoBancoCard.fz-balance-panel { min-height: 0; padding: 19px 22px; }
+#tab-dashboard .fz-balance-caption { margin-top: 9px; }
+#tab-dashboard #dashSaldoBanco.fz-balance-amount { padding-bottom: 3px; }
+#tab-dashboard .fz-account-footnote { margin: 0 0 10px; font-size: .78rem; color: #c8d6f4; }
+#tab-dashboard .fz-balance-footer { justify-content: flex-start; flex-wrap: wrap; gap: 16px; }
+#tab-dashboard .fz-balance-secondary { min-width: 0; }
+#tab-dashboard .fz-cash-explanation { margin: 9px 0 4px; color: #d3dcf3; font-size: .76rem; line-height: 1.45; }
+.fz-cash-edit { padding: 6px 0; min-height: 40px; color: #e6edff; background: none; border: 0; font: inherit; font-size: .83rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fz-home-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.fz-home-actions button, .fz-register-options button { min-height: 46px; border-radius: 12px; padding: 8px 16px; font: inherit; font-weight: 720; cursor: pointer; }
+.fz-home-primary { color: #0a1227; background: #a4b7ff; border: 1px solid transparent; }
+.fz-home-secondary, .fz-register-options button { color: var(--fz-text); background: var(--fz-card); border: 1px solid var(--fz-border); }
+.fz-home-primary:focus-visible, .fz-home-secondary:focus-visible, .fz-cash-edit:focus-visible, .fz-register-options button:focus-visible { outline: 2px solid var(--fz-primary); outline-offset: 3px; }
+#tab-dashboard .fz-main-sections { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+#tab-dashboard .fz-month-summary { order: 2; margin: 0; }
+#tab-dashboard .fz-goals-strip { order: 3; margin: 0; }
+#tab-dashboard :is(.fz-income-card,.fz-reconcile-card) { min-width: 0; background: var(--fz-card); border: 1px solid var(--fz-border); border-radius: 17px; padding: 18px; }
+#tab-dashboard .fz-bill-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+#tab-dashboard .fz-bill-copy .fz-bill-name { display: block; white-space: normal; overflow-wrap: anywhere; }
+#tab-dashboard .fz-bill-copy .fz-flag { font-size: .72rem; color: var(--fz-muted); }
+#tab-dashboard .fz-flag.is-paid { color: var(--fz-positive); }
+#tab-dashboard .fz-flag.is-late { color: var(--fz-negative); }
+#tab-dashboard .fz-bill-links, #tab-dashboard .fz-mini-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+#tab-dashboard .fz-bill-links { flex-wrap: wrap; margin-top: 8px; color: var(--fz-muted); font-size: .74rem; }
+#tab-dashboard .fz-mini-row { border-bottom: 1px solid var(--fz-border); min-height: 43px; font-size: .82rem; color: var(--fz-text); }
+#tab-dashboard .fz-mini-row span { overflow-wrap: anywhere; }
+#tab-dashboard .fz-mini-row strong { white-space: nowrap; }
+.fz-expense-auto { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--fz-muted); white-space: nowrap; margin-top: 4px; }
+.fz-home-dialog { margin: auto; width: min(430px, calc(100% - 24px)); padding: 20px; border-radius: 18px; background: var(--fz-card); color: var(--fz-text); border: 1px solid var(--fz-border); max-height: calc(100dvh - 32px); overflow: auto; }
+.fz-home-dialog::backdrop { background: rgba(1,5,14,.72); }
+.fz-home-dialog h2 { margin: 0 0 11px; font-size: 1.1rem; line-height: 1.35; }
+.fz-home-dialog p, .fz-home-dialog small { color: var(--fz-muted); font-size: .8rem; line-height: 1.45; }
+.fz-home-dialog form { display: grid; gap: 10px; margin-top: 12px; }
+.fz-home-dialog label { display: grid; gap: 4px; font-size: .84rem; }
+.fz-home-dialog input { min-width: 0; width: 100%; font-size: 16px; }
+.fz-dialog-buttons { display: flex; gap: 7px; justify-content: flex-end; }
+.fz-home-dialog .fz-register-options { display: grid; gap: 7px; }
+@media (max-width: 768px) {
+  #tab-dashboard .fz-home-heading { display: none; }
+  #tab-dashboard .fz-finance-layout.summary-grid { gap: 10px; }
+  #tab-dashboard #dashSaldoBancoCard.fz-balance-panel { padding: 13px 14px 11px; }
+  #tab-dashboard .fz-balance-caption { margin-top: 5px; }
+  #tab-dashboard #dashSaldoBanco.fz-balance-amount { font-size: clamp(1.65rem, 7vw, 2.3rem); }
+  #tab-dashboard .fz-account-footnote, #tab-dashboard .fz-cash-explanation { font-size: .74rem; }
+  #tab-dashboard .fz-balance-footer { gap: 9px; }
+  #tab-dashboard .fz-home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #tab-dashboard .fz-main-sections { display: contents; }
+  #tab-dashboard .fz-bills-card { order: 1; }
+  #tab-dashboard .fz-income-card { order: 2; }
+  #tab-dashboard .fz-month-summary { order: 3; }
+  #tab-dashboard .fz-goals-strip { order: 4; }
+  #tab-dashboard .fz-feed-card { order: 5; }
+  #tab-dashboard .fz-reconcile-card { order: 6; }
+  #tab-dashboard .fz-bill-row { min-height: 47px; gap: 8px; }
+  #tab-dashboard :is(.fz-bills-card,.fz-income-card,.fz-feed-card,.fz-reconcile-card) { padding: 13px; }
+}
