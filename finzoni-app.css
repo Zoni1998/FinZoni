@@ -1020,3 +1020,26 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
 #tab-cartoes :is(#btnAddCartao, .wallet-card-edit):hover { background: #e4ebff !important; }
 #tab-cartoes .wallet-card-edit { min-height: 40px; padding: 6px 12px; font-weight: 700; }
 #tab-cartoes .wallet-card-edit:focus-visible { outline: 2px solid #172952; outline-offset: 2px; }
+
+.fz-statement { margin: 0 0 22px; padding: 19px; border: 1px solid var(--fz-border); border-radius: 17px; scroll-margin-top: 140px; }
+.fz-statement h2 { font-size: 1.2rem; margin: 0 0 5px; color: var(--fz-text); }
+.fz-stmt-muted { font-size: .81rem; color: var(--fz-muted); margin: 6px 0; line-height: 1.45; }
+.fz-stmt-filters { display: grid; grid-template-columns: minmax(0,2fr) repeat(3,minmax(0,1fr)); gap: 10px; margin: 15px 0; }
+.fz-stmt-filters label { display: grid; gap: 3px; min-width: 0; font-size: .8rem; color: var(--fz-text); }
+.fz-stmt-filters .form-input { width: 100%; min-width: 0; font-size: 16px; }
+.fz-stmt-total { background: var(--fz-primary-soft); border-radius: 10px; padding: 10px; font-size: .85rem; font-weight: 650; color: var(--fz-text); }
+.fz-stmt-list { margin: 7px 0; }
+.fz-stmt-row { display:flex; align-items:flex-start; justify-content:space-between; gap:9px; padding:10px 1px; border-bottom:1px solid var(--fz-border); color:var(--fz-text); }
+.fz-stmt-row strong { display:block; overflow-wrap:anywhere; font-size:.9rem; }
+.fz-stmt-row small { display:block; font-size:.76rem; color:var(--fz-muted); line-height:1.35; margin-top:3px; overflow-wrap:anywhere; }
+.fz-stmt-value { white-space:nowrap; font-variant-numeric: tabular-nums; font-size: .86rem; }
+.fz-stmt-import { margin-top: 12px; padding: 10px 0 0; border-top: 1px solid var(--fz-border); }
+.fz-stmt-import summary { cursor:pointer; color:var(--fz-primary); font-weight:650; padding:8px 0; }
+.fz-stmt-import input { max-width:100%; font-size:.83rem; }
+@media (max-width:768px) {
+  .fz-statement { padding: 12px; scroll-margin-top: 150px; }
+  .fz-stmt-filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap:7px; }
+  .fz-stmt-filters label:first-child,.fz-stmt-filters label:last-child { grid-column:1/-1; }
+  .fz-home-actions button:last-child { grid-column:1/-1; }
+}
+.fz-stmt-paste { margin-top: 6px; } .fz-stmt-paste textarea { width: 100%; min-height: 85px; font-size: 16px; }
