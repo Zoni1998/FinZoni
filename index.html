@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=5">
+  <link rel="stylesheet" href="finzoni-app.css?v=6">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -175,6 +175,9 @@
         <button class="nav-item" data-tab="cartoes" id="nav-cartoes">
           <span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span> Cartões
         </button>
+        <button class="nav-item" data-tab="movimentacoes" id="nav-movimentacoes">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1ZM8 8h8m-8 4h8m-8 4h4"/></svg></span> Extrato
+        </button>
         <button class="nav-item" data-tab="extrato" id="nav-extrato">
           <span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Extrato Anual
         </button>
@@ -295,7 +298,7 @@
             <nav class="fz-home-actions" aria-label="Ações rápidas">
               <button class="fz-home-primary" type="button" onclick="document.getElementById('fzRegisterDialog').showModal()">+ Registrar</button>
               <button class="fz-home-secondary" type="button" onclick="app.consultarIA()">Abrir Zoni</button>
-              <button class="fz-home-secondary" type="button" onclick="document.getElementById('nav-extrato').click();document.getElementById('fzStatement').scrollIntoView({block:'start'})">Ver extrato</button>
+              <button class="fz-home-secondary" type="button" onclick="document.getElementById('nav-movimentacoes').click()">Ver extrato</button>
             </nav>
 
             <section class="fz-month-summary" aria-label="Resumo mensal">
@@ -1027,8 +1030,8 @@
           </section>
         </div>
 
-          <!-- ═══════════ TAB: EXTRATO ANUAL ═══════════ -->
-          <div class="tab-content" id="tab-extrato">
+          <!-- ═══════════ TAB: EXTRATO DE MOVIMENTAÇÕES ═══════════ -->
+          <div class="tab-content" id="tab-movimentacoes">
             <section class="card fz-statement" id="fzStatement" aria-labelledby="fzStmtTitle">
               <h2 id="fzStmtTitle">Extrato de movimentações</h2>
               <p class="fz-stmt-muted">Histórico importado do Despezzas. Não altera seu orçamento, saldo anotado, contas fixas nem faturas.</p>
@@ -1057,6 +1060,10 @@
                 <button class="btn btn-primary" id="fzStmtCommit" type="button" disabled>Gravar no extrato</button>
               </details>
             </section>
+          </div>
+
+          <!-- ═══════════ TAB: EXTRATO ANUAL ═══════════ -->
+          <div class="tab-content" id="tab-extrato">
             <div class="section-header">
               <div>
                 <div class="section-title">📅 Extrato Anual</div>
@@ -1850,6 +1857,7 @@
     <button type="button" class="fz-bottom-item" data-fz-tab="receitas" onclick="document.getElementById('nav-receitas')?.click()" aria-label="Receitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 7 7 17M16 17H7V8"/><rect x="3" y="3" width="18" height="18" rx="4" opacity=".25"/></svg><span>Entradas</span></button>
     <button type="button" class="fz-bottom-item" data-fz-tab="investimentos" onclick="document.getElementById('nav-investimentos')?.click()" aria-label="Objetivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Metas</span></button>
     <button type="button" class="fz-bottom-item" data-fz-tab="cartoes" onclick="document.getElementById('nav-cartoes')?.click()" aria-label="Cartões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Cartões</span></button>
+    <button type="button" class="fz-bottom-item" data-fz-tab="movimentacoes" onclick="document.getElementById('nav-movimentacoes')?.click()" aria-label="Extrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1ZM8 8h8m-8 4h8m-8 4h4"/></svg><span>Extrato</span></button>
   </nav>
 
   <!-- Contêiner de notificações já definido acima. -->
@@ -1863,7 +1871,7 @@
   <script src="zoni-context.js?v=353"></script>
   <script src="finzoni-home.js?v=1"></script>
   <script src="app.js?v=383"></script>
-  <script src="finzoni-statement.js?v=1"></script>
+  <script src="finzoni-statement.js?v=2"></script>
 </body>
 </html>
 
