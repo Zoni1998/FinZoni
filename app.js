@@ -1531,7 +1531,7 @@ constructor() {
 
   // --- IA Avançada ---
   async getSystemPrompt(personaOverride = null) {
-    const persona = personaOverride || document.getElementById('iaPersonaSelector')?.value || 'auto';
+    const persona = personaOverride || this.getZoniChatMode();
     return window.FinZoniContext.prompt(this, persona);
   }
 
@@ -1874,6 +1874,7 @@ REGRAS:
       showToast('Configure sua chave NVIDIA NIM na aba Configurações.', 'error');
       return;
     }
+    this.syncZoniChatMode();
     openModal('modalIA');
     
     try {
@@ -1894,22 +1895,13 @@ REGRAS:
           configuracoes: "Olá! Sou o FinZoni. Precisa de ajuda com as configurações do sistema?"
         };
 
-        const selectorEl = document.getElementById('iaPersonaSelector');
-        const selectedPersona = selectorEl ? selectorEl.value : 'auto';
-
-        let welcomeMsg = abasWelcome[this.activeTab] || "Olá! Eu sou o Zoni. Posso analisar e organizar sua vida financeira. O que fazemos agora?";
-
-        if (selectedPersona === 'thiago') {
-          welcomeMsg = "Olá! Sou o Zoni. Vou usar um estilo direto e focado no longo prazo para analisar sua carteira e seu caixa. O que quer organizar?";
-        } else if (selectedPersona === 'bruno') {
-          welcomeMsg = "Olá! Sou o Zoni. Vou analisar seus números de forma objetiva, com foco em constância e disciplina. Por onde começamos?";
-        } else if (selectedPersona === 'nathalia') {
-          welcomeMsg = "Olá! Sou o Zoni. Vamos olhar seus gastos com leveza e encontrar dinheiro para economizar e investir?";
-        } else if (selectedPersona === 'barsi') {
-          welcomeMsg = "Olá! Sou o Zoni. Posso analisar seus aportes com foco em empresas sólidas, dividendos e longo prazo.";
-        } else if (selectedPersona === 'mira') {
-          welcomeMsg = "Olá! Sou o Zoni. Vou explicar renda variável de forma simples e paciente. Qual é sua dúvida de hoje?";
-        }
+        const mode = this.getZoniChatMode();
+        const focusedWelcome = {
+          budget: 'Quer ver o que falta pagar ou entender para onde foi seu dinheiro?',
+          goals: 'Qual meta vamos planejar? Posso simular quanto guardar por mês sem esquecer sua reserva.',
+          learn: 'Qual assunto financeiro você quer entender? Posso explicar com um exemplo simples.'
+        };
+        const welcomeMsg = focusedWelcome[mode] || abasWelcome[this.activeTab] || abasWelcome.dashboard;
 
         this.conversationHistory.push({ role: 'assistant', content: welcomeMsg });
       } else {
@@ -1935,10 +1927,53 @@ REGRAS:
     this.consultarIA();
   }
 
-  changeIAPersona() {
-    if (this.zoniBusy) return;
-    // Quando a persona muda, limpamos o chat para a nova IA se apresentar adequadamente
-    this.limparChatIA();
+  getZoniChatMode() {
+    const known = window.FinZoniContext.chatModes;
+    const id = localStorage.getItem('finzoni_chat_mode') || 'auto';
+    return Object.hasOwn(known, id) ? id : 'auto';
+  }
+
+  syncZoniChatMode() {
+    const id = this.getZoniChatMode();
+    const mode = window.FinZoniContext.chatModes[id];
+    const button = document.getElementById('iaPersonaSelector');
+    const label = document.getElementById('zoniModeLabel');
+    if (label) label.textContent = mode.title;
+    if (button) button.setAttribute('aria-label', 'Modo do Zoni: '+mode.title);
+  }
+
+  openZoniModes() {
+    if (this.zoniBusy) {
+      showToast('Espere o Zoni terminar a resposta para mudar de modo.', 'info');
+      return;
+    }
+    const dialog = document.getElementById('zoniModeDialog');
+    const list = document.getElementById('zoniModeChoices');
+    if (!dialog || !list || dialog.open) return;
+    const active = this.getZoniChatMode();
+    const items = Object.entries(window.FinZoniContext.chatModes).map(([id,mode])=>{
+      const choice=document.createElement('button');
+      choice.className='zoni-mode-choice';
+      choice.type='button';
+      choice.setAttribute('aria-pressed', String(id===active));
+      const title=document.createElement('strong');
+      const description=document.createElement('small');
+      title.textContent=mode.title;
+      description.textContent=mode.description;
+      choice.append(title,description);
+      choice.addEventListener('click',()=>this.selectZoniMode(id));
+      return choice;
+    });
+    list.replaceChildren(...items);
+    dialog.showModal();
+    list.querySelector('[aria-pressed="true"]')?.focus();
+  }
+
+  selectZoniMode(id) {
+    if (this.zoniBusy || !Object.hasOwn(window.FinZoniContext.chatModes,id)) return;
+    localStorage.setItem('finzoni_chat_mode',id);
+    this.syncZoniChatMode();
+    document.getElementById('zoniModeDialog')?.close();
   }
 
   closeMobileMenu() {
