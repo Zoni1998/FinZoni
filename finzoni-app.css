@@ -1800,3 +1800,57 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
     #sidebarTabList[data-lens-ready] .nav-item :is(.nav-icon, .fz-side-label) { transform: none; }
   }
 }
+
+/* Vidro nas tags de pago, sem esmaecer a linha inteira. */
+#tab-despesas .fz-expense-paid > td:first-child { color: var(--fz-muted); }
+#tab-despesas .fz-paid-tag {
+  --fz-paid-ink: #adefd5;
+  --fz-paid-solid: #19352f;
+  --fz-paid-tint: rgb(37 115 88 / .24);
+  --fz-paid-edge: rgb(115 217 177 / .46);
+  --fz-paid-reflect: rgb(168 244 212 / .25);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border: 1px solid var(--fz-paid-edge);
+  border-radius: 999px;
+  background: var(--fz-paid-solid);
+  color: var(--fz-paid-ink);
+  font-size: .69rem;
+  font-weight: 680;
+  line-height: 1.27;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+#tab-despesas .fz-paid-tag svg { flex: none; }
+:root.theme-light #tab-despesas .fz-paid-tag {
+  --fz-paid-ink: #165845;
+  --fz-paid-solid: #dff2e9;
+  --fz-paid-tint: rgb(83 185 145 / .20);
+  --fz-paid-edge: rgb(48 130 98 / .47);
+  --fz-paid-reflect: rgb(255 255 255 / .95);
+}
+:root.theme-amoled #tab-despesas .fz-paid-tag {
+  --fz-paid-solid: #10251e;
+  --fz-paid-tint: rgb(64 133 99 / .25);
+  --fz-paid-reflect: rgb(146 217 182 / .22);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #tab-despesas .fz-paid-tag {
+    background: linear-gradient(165deg, var(--fz-paid-reflect), transparent 78%), var(--fz-paid-tint);
+    -webkit-backdrop-filter: blur(7px) saturate(135%);
+    backdrop-filter: blur(7px) saturate(135%);
+    box-shadow: inset 0 1px 0 var(--fz-paid-reflect), 0 1px 3px rgb(0 0 0 / .12);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  #tab-despesas .fz-paid-tag {
+    background: var(--fz-paid-solid);
+    border-color: currentColor;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
