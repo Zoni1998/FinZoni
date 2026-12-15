@@ -1233,6 +1233,7 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
 /* Vidro nos controles flutuantes: camada da interface, não do conteúdo. */
 :root {
   --fz-glass-control: rgb(18 28 48 / .78);
+  --fz-glass-zoni: rgb(18 28 48 / .70);
   --fz-glass-nav: rgb(15 23 40 / .88);
   --fz-glass-edge: rgb(173 193 255 / .30);
   --fz-glass-sheen: rgb(186 205 255 / .20);
@@ -1241,6 +1242,7 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
 }
 :root.theme-light {
   --fz-glass-control: rgb(251 253 255 / .86);
+  --fz-glass-zoni: rgb(251 253 255 / .76);
   --fz-glass-nav: rgb(248 251 255 / .94);
   --fz-glass-edge: rgb(90 118 182 / .35);
   --fz-glass-sheen: rgb(255 255 255 / .98);
@@ -1249,6 +1251,7 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
 }
 :root.theme-amoled {
   --fz-glass-control: rgb(10 10 14 / .86);
+  --fz-glass-zoni: rgb(10 10 14 / .75);
   --fz-glass-nav: rgb(7 7 10 / .94);
   --fz-glass-edge: rgb(166 182 236 / .27);
   --fz-glass-sheen: rgb(165 178 233 / .13);
@@ -1268,8 +1271,9 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
     color: var(--fz-glass-ink) !important;
   }
   .fab-ia {
-    --fz-glass-blur: 20px;
-    background-image: radial-gradient(ellipse at 23% 0%, var(--fz-glass-sheen), transparent 68%) !important;
+    --fz-glass-surface: var(--fz-glass-zoni);
+    --fz-glass-blur: 13px;
+    background-image: radial-gradient(ellipse at 23% 0%, rgb(255 255 255 / .07), transparent 68%) !important;
   }
   .fab-ia svg { color: var(--fz-primary); }
   .fz-bottom-nav {
