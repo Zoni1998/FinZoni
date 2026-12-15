@@ -1,10 +1,10 @@
-const CACHE_NAME = 'finzoni-cache-v46';
+const CACHE_NAME = 'finzoni-cache-v47';
 const urlsToCache = [
   './',
   './index.html',
   './style.css',
-  './finzoni-app.css?v=15',
-  './app.js?v=385',
+  './finzoni-app.css?v=16',
+  './app.js?v=386',
   './finzoni-home.js?v=1',
   './finzoni-statement.js?v=3',
   './zoni-context.js?v=354',
