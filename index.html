@@ -14,7 +14,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=21">
+  <link rel="stylesheet" href="finzoni-app.css?v=22">
   <link rel="stylesheet" href="finzoni-plan.css?v=1">
   <link rel="stylesheet" href="finzoni-insights.css?v=1">
   <link rel="stylesheet" href="finzoni-experience.css?v=1">
@@ -230,7 +230,7 @@
           <button class="btn btn-ghost btn-icon" id="btnPrivacy" title="Modo Privacidade" onclick="app.togglePrivacy()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
-          <button class="btn btn-ghost btn-icon" id="btnNotifications" title="Notificações" style="position: relative;" onclick="app.toggleNotifications()">
+          <button class="btn btn-ghost btn-icon" id="btnNotifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notificationsPanel" title="Notificações" style="position: relative;" onclick="app.toggleNotifications()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
             <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
           </button>
@@ -246,11 +246,11 @@
         </div>
         
         <!-- Painel de Notificações -->
-        <div class="notifications-panel" id="notificationsPanel" style="display: none;" role="dialog" aria-label="Alertas de vencimento">
+        <div class="notifications-panel" id="notificationsPanel" style="display: none;" role="dialog" aria-label="Notificações">
           <div class="notifications-header">
             <div>
-              <div class="notifications-title">Alertas de Vencimento</div>
-              <div class="notifications-subtitle">Toque em um alerta para abrir o item relacionado</div>
+              <div class="notifications-title">Notificações</div>
+              <div class="notifications-subtitle" id="fzAlertStatus" aria-live="polite">Tudo em dia</div>
             </div>
             <button class="notifications-close" type="button" onclick="app.closeNotifications()" title="Fechar notificações" aria-label="Fechar notificações">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -1941,7 +1941,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="zoni-context.js?v=355"></script>
+  <script src="zoni-context.js?v=356"></script>
   <script src="finzoni-home.js?v=2"></script>
   <script src="finzoni-nav-gesture.js?v=1"></script>
   <script src="finzoni-plan.js?v=1"></script>
@@ -1949,8 +1949,10 @@
   <script src="finzoni-experience.js?v=1"></script>
   <script src="finzoni-profile.js?v=1"></script>
   <script src="finzoni-banking.js?v=1"></script>
-  <script src="finzoni-workspace.js?v=1"></script>
-  <script src="app.js?v=392"></script>
+  <script src="finzoni-workspace.js?v=2"></script>
+  <script src="finzoni-alerts.js?v=1"></script>
+  <script src="finzoni-reply.js?v=1"></script>
+  <script src="app.js?v=393"></script>
   <script src="finzoni-statement.js?v=4"></script>
 </body>
 </html>

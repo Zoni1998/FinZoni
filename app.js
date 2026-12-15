@@ -2051,8 +2051,8 @@ REGRAS:
 
       if (isPrivacyMode) {
         txt = 'Consulta privada. Desative a privacidade para visualizar.';
-      } else if (msg.displayHtml) {
-        txt = msg.displayHtml;
+      } else if (!isUser && typeof msg.content === 'string' && window.FZReply) {
+        txt = window.FZReply.format(msg.content);
       } else if (typeof msg.content === 'string') {
         txt = escapeHTML(msg.content)
           .replace(/\n/g, '<br/>')
@@ -2499,7 +2499,8 @@ REGRAS:
       this.renderChatHistory();
       addLoading();
       const month = this.dm.data.year + '-' + String(this.currentMonth).padStart(2, '0');
-      const local = window.FZPlan?.answer(text, this.dm.data, month)
+      const local = window.FZReply?.calendar(text, this.dm.data, window.FZPlan)
+        || window.FZPlan?.answer(text, this.dm.data, month)
         || window.FZInsights?.answer(text, this.dm.data, month);
       if (local) {
         this.conversationHistory.at(-1).localOnly = true;
@@ -2691,7 +2692,7 @@ REGRAS:
             }
             else if (funcName === 'listar_despesas_fixas') {
               const mesObj = this.dm.getMonth(this.currentMonth);
-              result = JSON.stringify(mesObj.gastosFixos || []);
+              result = JSON.stringify((mesObj.gastosFixos || []).filter(g => Number(g.valor)>0));
             }
             else if (funcName === 'excluir_despesa_fixa') {
               const loc = findGastoFixo(args.id);
@@ -6100,15 +6101,20 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     const panel = document.getElementById('notificationsPanel');
     if (!panel) return;
     const isOpen = panel.style.display !== 'none';
+    if (!isOpen) this.checkAlerts();
+    document.getElementById('btnNotifications').setAttribute('aria-expanded', String(!isOpen));
     panel.style.display = isOpen ? 'none' : 'block';
     panel.classList.toggle('is-open', !isOpen);
     document.body.classList.toggle('notifications-open', !isOpen);
+    if (!isOpen) panel.querySelector('.notifications-close').focus({preventScroll:true});
   }
 
   closeNotifications() {
     const panel = document.getElementById('notificationsPanel');
     if (!panel) return;
+    if (panel.contains(document.activeElement)) document.getElementById('btnNotifications').focus({preventScroll:true});
     panel.style.display = 'none';
+    document.getElementById('btnNotifications').setAttribute('aria-expanded','false');
     panel.classList.remove('is-open');
     document.body.classList.remove('notifications-open');
   }
@@ -6133,45 +6139,11 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
   }
 
   checkAlerts() {
-    const mes = this.dm.getMonth(this.currentMonth);
-    if (!mes || !mes.gastosFixos) return;
-
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const currentYear = this.dm.data.year || new Date().getFullYear();
-
-    const alerts = window.FZWorkspace?.alerts(this) || [];
-    mes.gastosFixos.forEach((g, expenseIndex) => {
-      if (!g.pago && g.vencimento) {
-        const day = parseInt(g.vencimento, 10);
-        if (!isNaN(day)) {
-          const vDate = new Date(currentYear, this.currentMonth - 1, Math.min(day, new Date(currentYear, this.currentMonth, 0).getDate()));
-          vDate.setHours(0,0,0,0);
-
-          const diffTime = vDate.getTime() - today.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-          if (diffDays < 0) {
-            alerts.push(`<button type="button" class="notification-item" onclick="app.openNotificationTarget('despesas', ${expenseIndex})"><div class="notification-icon">⚠️</div><div class="notification-text"><span class="notification-kicker">Conta atrasada</span>A conta <strong>${escapeHTML(g.descricao)}</strong> está atrasada há ${Math.abs(diffDays)} dia(s)!</div><div class="notification-arrow" aria-hidden="true">›</div></button>`);
-          } else if (diffDays <= 3) {
-            alerts.push(`<button type="button" class="notification-item" onclick="app.openNotificationTarget('despesas', ${expenseIndex})"><div class="notification-icon">⏰</div><div class="notification-text"><span class="notification-kicker">Vencimento próximo</span>A conta <strong>${escapeHTML(g.descricao)}</strong> vence em ${diffDays === 0 ? 'hoje' : diffDays + ' dia(s)'}!</div><div class="notification-arrow" aria-hidden="true">›</div></button>`);
-          }
-        }
-      }
-    });
-
-    const badge = document.getElementById('notificationBadge');
-    const body = document.getElementById('notificationsBody');
-    if (badge && body) {
-      if (alerts.length > 0) {
-        badge.textContent = alerts.length;
-        badge.style.display = 'block';
-        body.innerHTML = alerts.join('');
-      } else {
-        badge.style.display = 'none';
-        body.innerHTML = '<div class="no-notifications">Nenhum alerta no momento.</div>';
-      }
-    }
+    const items = [
+      ...window.FZAlerts.bills(this.dm.data, this.currentMonth),
+      ...window.FZWorkspace.alerts(this)
+    ];
+    window.FZAlerts.render(this, items);
   }
 
   handleGlobalSearch() {
