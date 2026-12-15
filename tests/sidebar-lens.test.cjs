@@ -9,7 +9,7 @@ test('the scrollable sidebar has one decorative lens and independently zooms its
  assert.ok(nav);
  assert.equal((nav.match(/class="fz-side-lens"/g)||[]).length,1);
  assert.match(nav,/class="fz-side-lens" aria-hidden="true"/);
- assert.equal((nav.match(/class="fz-side-label"/g)||[]).length,8);
+ assert.equal((nav.match(/class="fz-side-label"/g)||[]).length,9);
  const css=read('finzoni-app.css').split('/* Lente vertical do menu lateral')[1];
  assert.ok(css);
  assert.match(css,/@property --fz-side-cy/);

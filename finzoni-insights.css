@@ -1,0 +1,36 @@
+.fz-insights {
+  padding: 18px;
+  border: 1px solid var(--fz-border);
+  border-radius: 16px;
+  background: var(--fz-card);
+  color: var(--fz-text);
+  line-height: 1.55;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+.fz-insights header, .fz-insights form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .7rem;
+}
+.fz-insights h3 { margin: 0; font-size: 1rem; }
+.fz-insights p { margin: .65rem 0; color: var(--fz-muted); }
+.fz-insights > div p:first-child { color: var(--fz-text); font-weight: 600; }
+.fz-insights details { padding-block: .8rem; border-top: 1px solid var(--fz-border); }
+.fz-insights summary { cursor: pointer; font-weight: 600; }
+.fz-insights :is(select,input,button) {
+  max-width: 100%;
+  min-height: 42px;
+  padding: .55rem .75rem;
+  color: var(--fz-text);
+  background: var(--fz-card-raised);
+  border: 1px solid var(--fz-border);
+  border-radius: 10px;
+  font: inherit;
+}
+.fz-insights input { flex: 1 1 15rem; min-width: 0; }
+.fz-insights button { cursor: pointer; color: var(--fz-primary); background: var(--fz-primary-soft); font-weight: 600; }
+.fz-insights output { flex-basis: 100%; min-width: 0; white-space: pre-line; }
+.fz-insights output:empty { display: none; }

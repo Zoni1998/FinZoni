@@ -3,10 +3,17 @@ window.nvidiaProxy = async (body, timeoutMs = 65000) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const auth = await sbClient?.auth.getSession();
+    const token = auth?.data?.session?.access_token;
+    if (!token) throw new Error('HTTP 401');
+    // Compatibilidade com o proxy em produção até a configuração do servidor.
+    const dm = window.app?.dm;
+    if (dm?.userId && auth.data.session.user?.id !== dm.userId) throw new Error('HTTP 401');
+    const apiKey = dm?.data?.nvidiaApiKey;
     const res = await fetch('/api/nvidia-proxy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(apiKey ? {...body, apiKey} : body),
       signal: controller.signal
     });
     if (!res.ok) {
@@ -82,32 +89,21 @@ const YEAR = new Date().getFullYear();
 function getDefaultData() {
   return {
     year: YEAR,
-    perfil: { nome: 'Minha Conta', foto: '', nivel: 1, xp: 0, perfilRisco: 'moderado', objetivoFinanceiro: '', aporteMensal: 0, horizonteAnos: 0 },
-    clinicas: [
-      { id: 'advance', nome: 'Advance', diariaPadrao: 170, cor: '#448aff' },
-      { id: 'bm', nome: 'BM Odontologia', diariaPadrao: 150, cor: '#b388ff' },
-      { id: 'odontoking', nome: 'Odontoking', diariaPadrao: 140, cor: '#ffd740' }
-    ],
+    perfil: { fzOnboarding: 'pending', nome: 'Minha Conta', foto: '', nivel: 1, xp: 0, perfilRisco: 'moderado', objetivoFinanceiro: '', aporteMensal: 0, horizonteAnos: 0 },
+    clinicas: [],
     categoriasFixas: [
-      { id: 'tv', nome: 'TV', compartilhado: false },
-      { id: 'passagem', nome: 'Passagem', compartilhado: false },
-      { id: 'psicologo', nome: 'Psicólogo', compartilhado: false },
-      { id: 'cartao', nome: 'Cartão de Crédito', compartilhado: false },
-      { id: 'inss', nome: 'INSS', compartilhado: false },
-      { id: 'luz', nome: 'Luz', compartilhado: true },
-      { id: 'internet', nome: 'Internet Casa', compartilhado: true },
-      { id: 'claro', nome: 'Claro', compartilhado: false },
-      { id: 'condominio', nome: 'Condomínio', compartilhado: true },
-      { id: 'celular', nome: 'Celular (Parcelas)', compartilhado: false }
+      { id: 'moradia', nome: 'Moradia', compartilhado: false },
+      { id: 'internet', nome: 'Internet', compartilhado: false },
+      { id: 'cartao', nome: 'Cartão de crédito', compartilhado: false },
+      { id: 'luz', nome: 'Energia', compartilhado: false }
     ],
     categoriasVariaveis: [
-      { id: 'alimentacao', nome: 'Alimentação', orcamento: 500 },
-      { id: 'lazer', nome: 'Lazer', orcamento: 300 },
-      { id: 'transporte', nome: 'Transporte', orcamento: 200 }
+      { id: 'alimentacao', nome: 'Alimentação', orcamento: 0 },
+      { id: 'lazer', nome: 'Lazer', orcamento: 0 },
+      { id: 'transporte', nome: 'Transporte', orcamento: 0 }
     ],
     cartoes: [],
     comprasCartao: [],
-    nvidiaApiKey: '',
     reserva: {
       saldoInicial: 0,
       movimentacoes: [],
@@ -151,32 +147,27 @@ class DataManager {
   }
 
   async load() {
+    const owner = this.userId;
     if (!this.userId || !sbClient) return false;
     try {
       const { data, error } = await sbClient
         .from('finances')
         .select('data')
         .eq('user_id', this.userId)
-        .single();
+        .maybeSingle();
       
-      if (error && error.code !== 'PGRST116') { // PGRST116 is row not found
+      if (error) {
         console.error('Error loading data:', error);
         return false;
       }
       
+      if (this.userId !== owner) return false;
       if (data && data.data) {
         let parsedData = data.data;
         if (typeof parsedData === 'string') {
-          if (parsedData === '[object Object]') {
-            parsedData = getDefaultData();
-          } else {
-            try {
-              parsedData = JSON.parse(parsedData);
-            } catch(e) {
-              parsedData = getDefaultData();
-            }
-          }
+          parsedData = JSON.parse(parsedData);
         }
+        if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) return false;
         this.data = parsedData;
 
         // Validate & migrate data
@@ -191,30 +182,9 @@ class DataManager {
         // Salvar somente ações explícitas do usuário.
   
         return true;
-      } else if (!this.userId) { // Auto-Migration from localStorage
-        const localRaw = localStorage.getItem('findash_data_v1');
-        if (localRaw) {
-          try {
-            const parsed = JSON.parse(localRaw);
-            if (!parsed.perfil) parsed.perfil = { nome: 'Minha Conta', foto: '', nivel: 1, xp: 0 };
-            if (!parsed.metas) parsed.metas = [];
-            if (!parsed.reserva) parsed.reserva = { saldoInicial: 0, movimentacoes: [], obs: '' };
-            if (parsed.reserva.saldoInicial === undefined) parsed.reserva.saldoInicial = 0;
-            if (!parsed.categoriasFixas) parsed.categoriasFixas = getDefaultData().categoriasFixas;
-            if (!parsed.categoriasVariaveis) parsed.categoriasVariaveis = getDefaultData().categoriasVariaveis;
-            if (!parsed.cartoes) parsed.cartoes = [];
-            if (!parsed.comprasCartao) parsed.comprasCartao = [];
-            this.data = parsed;
-            showToast('Dados do seu PC importados para a Nuvem com sucesso!', 'success');
-            localStorage.removeItem('findash_data_v1'); // CLEAR AFTER MIGRATION
-          } catch (err) {
-            this.data = getDefaultData();
-          }
-        } else {
-          this.data = getDefaultData();
-        }
+      } else {
+        this.data = getDefaultData();
         this.ensureAllMonths();
-        this.save();
       }
       return true;
     } catch (e) {
@@ -242,23 +212,32 @@ class DataManager {
   queueSave() {
     // Capture the state at the moment of the action and serialize writes so a
     // slower, older request can never overwrite a newer checkbox state.
+    const owner = this.userId;
     const payload = JSON.stringify(this.data);
     this.savePromise = this.savePromise
       .catch(() => false)
-      .then(() => this._save(payload));
+      .then(async () => {
+        if (!owner || this.userId !== owner) return false;
+        const ok = await this._save(payload);
+        if (ok && this.userId === owner) window.FZWorkspace?.record(this, payload);
+        return ok;
+      });
     return this.savePromise;
   }
 
   async _save(payload = JSON.stringify(this.data)) {
+    const owner = this.userId;
     if (!this.userId || !sbClient) return false;
     try {
-      const { data: exist } = await sbClient
+      const { data: exist, error: lookupError } = await sbClient
         .from('finances')
         .select('user_id')
-        .eq('user_id', this.userId)
-        .single();
+        .eq('user_id', owner)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
 
       let error;
+      if (this.userId !== owner) return false;
       if (exist) {
         const { error: updateError } = await sbClient
           .from('finances')
@@ -308,7 +287,7 @@ class DataManager {
   }
 
   exportData() {
-    const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(this.data, (key, value) => key === 'nvidiaApiKey' ? undefined : value, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -326,7 +305,11 @@ class DataManager {
         return false;
       }
       if (imported.year && imported.meses) {
+        // Nunca aceite credenciais de um backup nem perca a configuração atual.
+        delete imported.nvidiaApiKey;
+        if (this.data.nvidiaApiKey) imported.nvidiaApiKey = this.data.nvidiaApiKey;
         this.data = imported;
+        this.validateAndMigrate();
         if (!this.data.perfil) this.data.perfil = { nome: 'Minha Conta', foto: '', nivel: 1, xp: 0 };
         this.ensureAllMonths();
         this.save();
@@ -369,7 +352,7 @@ class DataManager {
     if (!Number.isInteger(Number(this.data.year))) this.data.year = YEAR;
 
     if (this.data.appsScriptUrl === undefined) this.data.appsScriptUrl = '';
-    if (this.data.nvidiaApiKey === undefined) this.data.nvidiaApiKey = '';
+    this.data.clinicas ??= [];
     if (this.data.nvidiaModel === undefined) this.data.nvidiaModel = 'meta/llama-3.1-8b-instruct';
   }
 }
@@ -527,6 +510,13 @@ constructor() {
 
     // Check for password recovery event
     sbClient.auth.onAuthStateChange((event, session) => {
+      if (this.dm.userId && (event === 'SIGNED_OUT' || (session?.user && session.user.id !== this.dm.userId))) {
+        clearTimeout(this.dm.saveTimeout);
+        this.dm.userId = null;
+        document.getElementById('appContainer').style.display = 'none';
+        window.location.reload();
+        return;
+      }
       if (event === 'PASSWORD_RECOVERY') {
         isRecovery = true;
         document.getElementById('authOverlay').style.display = 'flex';
@@ -558,7 +548,7 @@ constructor() {
       document.getElementById('authOverlay').style.display = 'none';
       document.getElementById('appContainer').style.display = 'flex';
       document.getElementById('appContainer').classList.add('loading-data');
-      await this.dm.load();
+      if (!await this.loadAccount()) return;
       document.getElementById('appContainer').classList.remove('loading-data');
       this.init();
     } else {
@@ -596,7 +586,7 @@ constructor() {
         document.getElementById('authOverlay').style.display = 'none';
         document.getElementById('appContainer').style.display = 'flex';
         document.getElementById('appContainer').classList.add('loading-data');
-        await this.dm.load();
+        if (!await this.loadAccount()) return;
         document.getElementById('appContainer').classList.remove('loading-data');
         this.init();
       }
@@ -625,7 +615,7 @@ constructor() {
           document.getElementById('authOverlay').style.display = 'none';
           document.getElementById('appContainer').style.display = 'flex';
           document.getElementById('appContainer').classList.add('loading-data');
-          await this.dm.load();
+          if (!await this.loadAccount()) return;
           document.getElementById('appContainer').classList.remove('loading-data');
           this.init();
         } else {
@@ -697,7 +687,7 @@ constructor() {
           document.getElementById('authOverlay').style.display = 'none';
           document.getElementById('appContainer').style.display = 'flex';
           document.getElementById('appContainer').classList.add('loading-data');
-          await this.dm.load();
+          if (!await this.loadAccount()) return;
           document.getElementById('appContainer').classList.remove('loading-data');
         } else {
           document.getElementById('authOverlay').style.display = 'none';
@@ -713,12 +703,29 @@ constructor() {
     }
   }
 
+  async loadAccount() {
+    const owner = this.dm.userId;
+    const ok = await this.dm.load();
+    if (!ok || this.dm.userId !== owner) {
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('authOverlay').style.display = 'flex';
+      showToast('Não foi possível carregar sua conta. Tente novamente.', 'error');
+      return false;
+    }
+    window.FZWorkspace?.reset(this.dm);
+    return true;
+  }
+
   async handleLogout() {
     if (this.zoniBusy) {
       showToast('Aguarde o Zoni concluir a solicitação antes de sair.', 'info');
       return;
     }
-    await sbClient.auth.signOut();
+    if (this.dm.saveTimeout || !await this.dm.savePromise) {
+      if (!await this.dm.saveNow() && !confirm('Há mudanças não sincronizadas. Sair mesmo assim?')) return;
+    }
+    const { error } = await sbClient.auth.signOut({scope:'local'});
+    if (error) return showToast('Não foi possível sair. Tente novamente.', 'error');
     this.conversationHistory = [];
     this.dm.userId = null;
     document.getElementById('authOverlay').style.display = 'flex';
@@ -726,14 +733,14 @@ constructor() {
     this.showAuthView('login');
     document.getElementById('loginPassword').value = '';
     document.getElementById('registerPassword').value = '';
-    showToast('Deslogado com sucesso!', 'info');
+    window.location.reload();
   }
 
   init() {
-    if (!this.dm.data.categoriasVariaveis || this.dm.data.categoriasVariaveis.length === 0) {
+    if (!this.dm.data.categoriasVariaveis) {
       this.dm.data.categoriasVariaveis = [
-        { id: 'alimentacao', nome: 'Alimentação', orcamento: 500 },
-        { id: 'transporte', nome: 'Transporte', orcamento: 200 }
+        { id: 'alimentacao', nome: 'Alimentação', orcamento: 0 },
+        { id: 'transporte', nome: 'Transporte', orcamento: 0 }
       ];
       this.dm.save();
     }
@@ -753,7 +760,7 @@ constructor() {
     this.renderAll();
     
     // Initial GSAP Entrance
-    if (window.gsap) {
+    if (window.gsap && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       const isAmoled = document.documentElement.classList.contains('theme-amoled');
       if (isAmoled) {
         gsap.fromTo(
@@ -778,6 +785,9 @@ constructor() {
   }
 
   updatePrivacyIcon() {
+    document.body?.classList.toggle('fz-masked', isPrivacyMode);
+    document.dispatchEvent?.(new Event('fz-privacy'));
+    if (this.conversationHistory.length) this.renderChatHistory();
     const btn = document.getElementById('btnPrivacy');
     if (btn) {
       btn.innerHTML = isPrivacyMode 
@@ -863,7 +873,7 @@ constructor() {
         const tab = document.getElementById('tab-' + btn.dataset.tab);
         if (tab) {
           tab.classList.add('active');
-          if (window.gsap) {
+          if (window.gsap && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
              const isAmoled = document.documentElement.classList.contains('theme-amoled');
              if (isAmoled) {
                gsap.fromTo(tab, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power1.out" });
@@ -1390,7 +1400,7 @@ constructor() {
     this.dm.save();
     closeModal('modalClinica');
     this.renderAll();
-    showToast('Clínica adicionada!', 'success');
+    showToast('Fonte de renda adicionada!', 'success');
   }
 
   saveCatFixa() {
@@ -1535,15 +1545,11 @@ constructor() {
   }
 
   async carregarModelosNvidia() {
-    if (!this.dm.data.nvidiaApiKey) {
-      showToast('Configure a chave da NVIDIA primeiro.', 'error');
-      return;
-    }
     const btn = document.getElementById('btnCarregarModelos');
     if (btn) btn.innerText = 'Carregando...';
     try {
       const { data, error } = await window.nvidiaProxy({
-        action: 'models', apiKey: this.dm.data.nvidiaApiKey
+        action: 'models'
       });
       if (error) throw new Error(error.message);
       if (data && data.error) throw new Error(data.error || 'Erro ao carregar modelos');
@@ -1568,14 +1574,6 @@ constructor() {
     }
   }
 
-  saveNvidiaKey() {
-    const el = document.getElementById('nvidiaApiKey');
-    if (!el) return;
-    this.dm.data.nvidiaApiKey = el.value.trim();
-    this.dm.save();
-    showToast('Chave da API salva com sucesso!', 'success');
-  }
-
   // --- IA Avançada ---
   async getSystemPrompt(personaOverride = null) {
     const persona = personaOverride || this.getZoniChatMode();
@@ -1583,12 +1581,8 @@ constructor() {
   }
 
   async callNvidia(messages, max_tokens = 500, temp = 0.7, jsonMode = false, tools = null, timeoutMs = 65000, modelOverride = null) {
-    const apiKey = this.dm.data.nvidiaApiKey;
-    if (!apiKey) throw new Error('Chave da API NVIDIA não configurada na aba de Configurações.');
-    
     const body = {
       action: 'chat',
-      apiKey: apiKey,
       model: modelOverride || this.dm.data.nvidiaModel || 'meta/llama-3.1-8b-instruct',
       messages,
       temperature: temp,
@@ -1814,7 +1808,6 @@ constructor() {
     const marketEl = document.getElementById('consultoriaMarketData');
     const btn = document.getElementById('btnGerarConsultoria');
 
-    const hasNvidiaKey = Boolean(this.dm.data.nvidiaApiKey);
 
     statusEl.classList.remove('hidden');
     resultEl.classList.add('hidden');
@@ -1880,7 +1873,7 @@ REGRAS:
       ];
 
       let responseText;
-      if (hasNvidiaKey) {
+      {
         try {
           statusEl.innerHTML = '<span class="consultoria-spinner">✨</span> Gerando uma sugestão objetiva...';
           responseText = await this.callNvidia(
@@ -1897,9 +1890,6 @@ REGRAS:
           statusEl.innerHTML = '<span class="consultoria-spinner">⚡</span> A IA demorou. Montando uma simulação local...';
           responseText = this.buildConsultoriaFallback(selectedPersonaId, aporte, marketData, despesas, reservaSaldo);
         }
-      } else {
-        statusEl.innerHTML = '<span class="consultoria-spinner">⚡</span> Montando uma simulação local...';
-        responseText = this.buildConsultoriaFallback(selectedPersonaId, aporte, marketData, despesas, reservaSaldo);
       }
 
       resultEl.innerHTML = window.DOMPurify
@@ -1917,10 +1907,6 @@ REGRAS:
 
   async consultarIA() {
     if (this.zoniBusy) { openModal('modalIA'); return; }
-    if (!this.dm.data.nvidiaApiKey) {
-      showToast('Configure sua chave NVIDIA NIM na aba Configurações.', 'error');
-      return;
-    }
     this.syncZoniChatMode();
     openModal('modalIA');
     
@@ -1932,7 +1918,7 @@ REGRAS:
         
         const abasWelcome = {
           dashboard: "O que vamos organizar hoje? Você pode me perguntar sobre suas contas, gastos ou metas.",
-          diarias: "Olá! Sou o FinZoni, seu Gerente de Carreira. Analisei os seus dias trabalhados e a sua Produção. Quer dicas de como maximizar seus ganhos nas clínicas?",
+          diarias: "Olá! Sou o FinZoni, seu Gerente de Carreira. Analisei os seus dias trabalhados e a sua Produção. Quer dicas de como maximizar seus ganhos nas fontes de renda?",
           despesas: "Olá! Sou o FinZoni. Já listei todos os seus gastos fixos e variáveis. Quer que eu faça uma varredura para encontrarmos onde cortar gastos?",
           receitas: "Olá! Sou o FinZoni. Quer ajuda para analisar as suas fontes de renda e planejar o aumento do seu faturamento?",
           lancamentos: "Olá! Sou o FinZoni. Posso ajudar a analisar seus gastos. O que você gostaria de saber hoje?",
@@ -2063,7 +2049,9 @@ REGRAS:
       const isUser = msg.role === 'user';
       let txt = '';
 
-      if (msg.displayHtml) {
+      if (isPrivacyMode) {
+        txt = 'Consulta privada. Desative a privacidade para visualizar.';
+      } else if (msg.displayHtml) {
         txt = msg.displayHtml;
       } else if (typeof msg.content === 'string') {
         txt = escapeHTML(msg.content)
@@ -2089,8 +2077,10 @@ REGRAS:
         <div class="zoni-suggestions" role="group" aria-label="Ações rápidas">
           <span class="zoni-suggestions-title" aria-hidden="true">Ações rápidas</span>
           <button onclick="app.usarSugestaoZoni('Quanto posso gastar até o fim do mês?')">Quanto posso gastar?</button>
+          <button onclick="app.usarSugestaoZoni('Quanto gastei no extrato este mês?')">Consultar extrato</button>
+          <button onclick="app.usarSugestaoZoni('Quais são minhas assinaturas?')">Ver assinaturas</button>
           <button onclick="app.usarSugestaoZoni('Paguei uma despesa fixa')">Marcar conta como paga</button>
-          <button onclick="app.usarSugestaoZoni('Trabalhei hoje em uma clínica')">Registrar produção</button>
+          <button onclick="app.usarSugestaoZoni('Trabalhei hoje em uma fonte de renda')">Registrar produção</button>
           <button onclick="app.usarSugestaoZoni('Simule uma meta de investimento para mim')">Simular uma meta</button>
         </div>`;
     }
@@ -2455,7 +2445,7 @@ REGRAS:
           "parameters": {
             "type": "object",
             "properties": {
-              "descricao": { "type": "string", "description": "Nome da despesa, por exemplo Cartão Itaú" },
+              "descricao": { "type": "string", "description": "Nome da despesa, por exemplo Cartão principal" },
               "pago": { "type": "boolean", "description": "true para paga, false para pendente" }
             },
             "required": ["descricao", "pago"]
@@ -2466,11 +2456,11 @@ REGRAS:
         "type": "function",
         "function": {
           "name": "registrar_producao",
-          "description": "Registra uma diária ou produção realizada em uma clínica.",
+          "description": "Registra uma diária ou produção realizada em uma fonte de renda.",
           "parameters": {
             "type": "object",
             "properties": {
-              "clinica": { "type": "string", "description": "Nome da clínica" },
+              "clinica": { "type": "string", "description": "Nome da fonte de renda" },
               "valor": { "type": "number", "description": "Valor produzido ou recebido pela diária" },
               "data": { "type": "string", "description": "Data YYYY-MM-DD" }
             },
@@ -2508,6 +2498,14 @@ REGRAS:
     try {
       this.renderChatHistory();
       addLoading();
+      const month = this.dm.data.year + '-' + String(this.currentMonth).padStart(2, '0');
+      const local = window.FZPlan?.answer(text, this.dm.data, month)
+        || window.FZInsights?.answer(text, this.dm.data, month);
+      if (local) {
+        this.conversationHistory.at(-1).localOnly = true;
+        this.conversationHistory.push({role: 'assistant', content: local, localOnly: true});
+        return;
+      }
       const exactAnswer = window.FinZoniContext.exactCardAnswer(this, text);
       if (exactAnswer) {
         this.conversationHistory.push({ role: 'assistant', content: exactAnswer });
@@ -2530,7 +2528,7 @@ REGRAS:
         toolIterations++;
         const remainingMs = chatDeadline - Date.now();
         if (remainingMs < 1000) throw new Error('NVIDIA_TIMEOUT');
-        const responseMessage = await this.callNvidia(this.conversationHistory, 4096, 0.2, false, tools, Math.min(65000, remainingMs));
+        const responseMessage = await this.callNvidia(this.conversationHistory.filter(message => !message.localOnly), 4096, 0.2, false, tools, Math.min(65000, remainingMs));
         
         if (responseMessage.tool_calls?.length) {
           this.conversationHistory.push(responseMessage);
@@ -2588,7 +2586,7 @@ REGRAS:
               adicionar_cartao: `Adicionar o cartão “${args.nome || ''}”?`,
               adicionar_compra_cartao: `Lançar “${args.descricao || ''}” no cartão?`,
               marcar_despesa_fixa: `Confirmar “${args.descricao || ''}” como ${args.pago === false ? 'pendente' : 'paga'}?`,
-              registrar_producao: `Registrar ${formatCurrency(args.valor)} de produção na clínica ${args.clinica || ''}?`
+              registrar_producao: `Registrar ${formatCurrency(args.valor)} de produção na fonte de renda ${args.clinica || ''}?`
             };
             if (confirmations[funcName]) {
               const validationError = this.validateIATool(funcName, args);
@@ -2761,7 +2759,7 @@ REGRAS:
               const valor = Number(args.valor);
               const partesData = String(args.data || '').split('-').map(Number);
               if (!clinica || !Number.isFinite(valor) || valor <= 0 || partesData.length !== 3 || !partesData[1] || !partesData[2]) {
-                result = `Não consegui registrar. Clínicas disponíveis: ${(this.dm.data.clinicas || []).map(item => item.nome).join(', ')}.`;
+                result = `Não consegui registrar. Fontes de renda disponíveis: ${(this.dm.data.clinicas || []).map(item => item.nome).join(', ')}.`;
               } else {
                 const mesObj = this.dm.getMonth(partesData[1]);
                 if (mesObj.diarias.modo === 'manual') {
@@ -2850,7 +2848,7 @@ REGRAS:
         role: 'assistant',
         content: saveFailed ? 'A alteração está na tela, mas não consegui confirmar a gravação na nuvem. Não repita o lançamento; verifique sua conexão e salve novamente.'
           : turnModified ? 'Algumas alterações confirmadas foram salvas, mas não consegui concluir a resposta. Não repita os lançamentos; consulte os dados atuais.'
-          : /401|403/.test(errorMessage) ? 'A NVIDIA recusou o acesso. Verifique sua chave de API e as permissões do modelo nas Configurações.'
+          : /401|403/.test(errorMessage) ? 'A sessão expirou ou o serviço está indisponível. Entre novamente para tentar.'
           : /429/.test(errorMessage) ? 'A NVIDIA atingiu o limite de solicitações. Aguarde um pouco antes de tentar novamente.'
           : /400|404/.test(errorMessage) ? 'A NVIDIA recusou a configuração da solicitação. Verifique se o modelo selecionado suporta ferramentas.'
           : timedOut
@@ -2870,10 +2868,10 @@ REGRAS:
   }
 
   async sugerirCategoriaAuto(descricao) {
-    if (!descricao || descricao.trim().length < 3) return;
+    if (!this.dm.data.perfil?.sugerirCategorias || !descricao || descricao.trim().length < 3) return;
     const catLabel = document.getElementById('categoriaSugestaoLabel');
     const catSelect = document.getElementById('gastoVarCategoria');
-    if (!catLabel || !catSelect || !this.dm.data.nvidiaApiKey) return;
+    if (!catLabel || !catSelect) return;
     
     catLabel.style.display = 'block';
     catLabel.innerText = '✨ IA analisando transação...';
@@ -2888,7 +2886,7 @@ Retorne JSON com {"categoriaId": "id_da_categoria_escolhida"}. Se não conseguir
     try {
       const result = await this.callNvidia([{role: 'user', content: prompt}], 150, 0.1, true);
       const obj = JSON.parse(result);
-      if (obj.categoriaId) {
+      if (this.dm.data.perfil?.sugerirCategorias && catDisp.some(c=>c.id===obj.categoriaId)) {
         catSelect.value = obj.categoriaId;
         catLabel.innerText = '✨ Categoria auto-preenchida';
         setTimeout(() => { catLabel.style.display = 'none'; }, 2000);
@@ -2901,7 +2899,6 @@ Retorne JSON com {"categoriaId": "id_da_categoria_escolhida"}. Se não conseguir
     const btn = document.getElementById('btnMagico');
     const text = input.value.trim();
     if(!text) return;
-    if(!this.dm.data.nvidiaApiKey) { showToast('Configure sua chave da NVIDIA NIM primeiro.', 'error'); return; }
 
     input.disabled = true;
     btn.innerHTML = '✨ Processando...';
@@ -2945,7 +2942,6 @@ Extraia os dados em formato JSON estrito, adivinhando a categoria correta:
   }
 
   async autoCategorizarHistorico() {
-    if(!this.dm.data.nvidiaApiKey) { showToast('Configure a API Key.', 'error'); return; }
     const m = this.currentMonth;
     const mesObj = this.dm.getMonth(m);
     
@@ -2969,7 +2965,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       let mudados = 0;
       if (parsed?.resultados) {
         parsed.resultados.forEach(res => {
-          const despesa = mesObj.gastosVariaveis.find(g => g.id === res.id);
+          const despesa = semCat.find(g => g.id === res.id && !g.categoriaId && catDisp.some(c => c.id === res.categoriaId));
           if (despesa) { despesa.categoriaId = res.categoriaId; mudados++; }
         });
         if (mudados > 0) { this.dm.save(); this.renderAll(); showToast(`✨ ${mudados} despesas categorizadas!`, 'success'); }
@@ -2989,6 +2985,15 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     this.renderConfiguracoes();
     this.renderCartoes();
     this.renderFaturas();
+    this.refreshFeatures();
+  }
+
+  refreshFeatures() {
+    const db = this.dm.data, month = this.currentMonth;
+    window.FZProfile?.refresh(db, month);
+    window.FZExperience?.refresh(db, month);
+    window.FZBanking?.refresh(db, month);
+    window.FZWorkspace?.refresh(this);
     this.checkAlerts();
   }
 
@@ -3002,6 +3007,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       case 'cartoes': this.renderCartoes(); this.renderFaturas(); break;
       case 'configuracoes': this.renderConfiguracoes(); break;
     }
+    this.refreshFeatures();
   }
 
 
@@ -3116,8 +3122,8 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     }
     const income = el('fzIncomeList');
     if (income) {
-      const categories = [['Gnosis / CMS Catiri', state.income.gnosis], ['Benefícios', state.income.benefits],
-        ['Advance', state.income.advance], ['Outras entradas', state.income.other]];
+      const categories = [['Salário', state.income.salary], ['Fontes cadastradas', state.income.sources], ['Benefícios', state.income.benefits],
+        ['Outras entradas', state.income.other]];
       const lines = categories.filter(([, amount]) => amount !== 0);
       const renderLine = (label, amount) => '<div class="fz-mini-row"><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(formatCurrency(amount)) + '</strong></div>';
       income.innerHTML = (lines.length ? lines.map(([label, amount]) => renderLine(label + ' · recebido', amount)).join('')
@@ -3187,7 +3193,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
   // ── DASHBOARD ──
   renderDashboard() {
     // IA disponível apenas quando a área de análises for aberta.
-    if (document.getElementById('fzAdvanced')?.open) this.checkAndFetchInsight();
+    if (document.getElementById('fzAdvanced')?.open && !isPrivacyMode) this.checkAndFetchInsight();
     
     const m = this.currentMonth;
     const totalReceitas = this.calcTotalReceitas(m);
@@ -3297,16 +3303,9 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
 
   async checkAndFetchInsight() {
     if (this.insightBusy || this.zoniBusy || Date.now() < (this.insightRetryAt || 0)) return;
-    const apiKey = this.dm.data.nvidiaApiKey;
     const contentEl = document.getElementById('insightContent');
     const timerEl = document.getElementById('insightTimer');
     if (!contentEl) return;
-
-    if (!apiKey) {
-      contentEl.innerText = window.FinZoniContext.insight(this);
-      if(timerEl) timerEl.innerText = "Resumo calculado • configure a IA para sugestões";
-      return;
-    }
 
     const agora = new Date();
     const hora = agora.getHours();
@@ -3340,7 +3339,6 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
 
       const { data: aiData, error } = await window.nvidiaProxy({
           action: 'chat',
-          apiKey: this.dm.data.nvidiaApiKey,
           model: this.dm.data.nvidiaModel || 'meta/llama-3.1-8b-instruct',
           messages: [
             { role: 'system', content: sysPrompt },
@@ -5195,7 +5193,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     document.getElementById('walletBestDay').textContent = Number(cartao?.melhorDiaCompra) >= 1 ? `Dia ${cartao.melhorDiaCompra}` : fechamentoValido ? `Dia ${fechamento === 31 ? 1 : fechamento + 1}` : '—';
     document.getElementById('walletDueDays').textContent = open ? (vencimentoValido ? `Vence dia ${vencimento}` : 'Aberta') : vencimentoValido ? this.getWalletDueText(vencimento) : 'Data a confirmar';
     const statusInfo = document.getElementById('walletSourceInfo');
-    if (statusInfo) statusInfo.textContent = disponivelInformado ? `Limite disponível conforme Itaú · conferido em ${formatDate(cartao?.limiteDisponivelData || '')} · sem sincronização` : 'Limites dependem das informações cadastradas';
+    if (statusInfo) statusInfo.textContent = disponivelInformado ? `Limite disponível conforme o banco · conferido em ${formatDate(cartao?.limiteDisponivelData || '')} · sem sincronização` : 'Limites dependem das informações cadastradas';
     const debitInfo = document.getElementById('walletAutomaticInfo');
     if (debitInfo) debitInfo.textContent = cartao?.debitoAutomaticoFatura === false
       ? 'Débito automático da fatura: desativado'
@@ -5340,7 +5338,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     const payButton = document.getElementById('btnPagarFatura');
     if (payButton) {
       payButton.disabled = !!snap || totalExibido <= 0;
-      payButton.title = snap ? 'Fatura informada pelo Itaú: registre pagamento em despesas somente após ocorrer.' : '';
+      payButton.title = snap ? 'Fatura informada pelo banco: registre pagamento em despesas somente após ocorrer.' : '';
     }
 
     const [selectedYear, selectedMonthNumber] = selectedMonth.split('-').map(Number);
@@ -5440,7 +5438,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
             onchange="app.updateClinicaCor('${c.id}',this.value)">
         </td>
         <td>
-          <button class="btn-icon" onclick="app.deleteClinica('${c.id}')" title="Remover" aria-label="Remover clínica">&#128465;</button>
+          <button class="btn-icon" onclick="app.deleteClinica('${c.id}')" title="Remover" aria-label="Remover fonte de renda">&#128465;</button>
         </td>
       </tr>
     `).join('');
@@ -5480,13 +5478,35 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       `).join('') || '<tr><td colspan="3" class="text-center text-muted">Nenhuma categoria variável</td></tr>';
     }
 
-    // API Keys
+    const keyField = document.getElementById('nvidiaApiKey');
+    if (keyField) {
+      keyField.placeholder = this.dm.data.nvidiaApiKey ? 'Chave configurada' : 'Chave da NVIDIA';
+      document.getElementById('fzSaveNvidia').onclick = async () => {
+        const value = keyField.value.trim();
+        if (!value || !confirm('Salvar a chave da NVIDIA nos dados desta conta?')) return;
+        const data = this.dm.data;
+        const previous = data.nvidiaApiKey;
+        data.nvidiaApiKey = value;
+        if (!await this.dm.saveNow()) {
+          data.nvidiaApiKey = previous;
+          return;
+        }
+        keyField.value = '';
+        keyField.placeholder = 'Chave configurada';
+        showToast('Chave atualizada.', 'success');
+      };
+    }
+    const suggest = document.getElementById('fzSuggestCategories');
+    if (suggest) {
+      suggest.checked = this.dm.data.perfil?.sugerirCategorias === true;
+      suggest.onchange = () => {
+        this.dm.data.perfil.sugerirCategorias = suggest.checked;
+        this.dm.save();
+      };
+    }
     const appsEl = document.getElementById('appsScriptUrl');
     if (appsEl) appsEl.value = this.dm.data.appsScriptUrl || '';
     
-    const groqEl = document.getElementById('nvidiaApiKey');
-    if (groqEl) groqEl.value = this.dm.data.nvidiaApiKey || '';
-
     const modelEl = document.getElementById('nvidiaModelSelect');
     if (modelEl) {
       const currentModel = this.dm.data.nvidiaModel || 'meta/llama-3.1-8b-instruct';
@@ -5515,7 +5535,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
   }
 
   deleteClinica(id) {
-    if (confirm('Remover esta clínica?')) {
+    if (confirm('Remover esta fonte de renda?')) {
       this.dm.data.clinicas = this.dm.data.clinicas.filter(c => c.id !== id);
       this.dm.save();
       this.renderAll();
@@ -5594,7 +5614,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
           </tr>
           <tr>
             <td style="padding: 15px; background: #f8f9fa; border: 1px solid #ddd;">
-              <div style="font-size: 12px; color: #555; text-transform: uppercase; font-weight: bold;">Produção em Clínicas</div>
+              <div style="font-size: 12px; color: #555; text-transform: uppercase; font-weight: bold;">Produção em Fontes de renda</div>
               <div style="font-size: 24px; color: #ffab40; font-weight: bold; margin-top: 5px;">${formatCurrency(producaoMes)}</div>
             </td>
             <td style="padding: 15px; background: #f4f6ff; border: 1px solid #ddd;">
@@ -6120,12 +6140,12 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     today.setHours(0,0,0,0);
     const currentYear = this.dm.data.year || new Date().getFullYear();
 
-    const alerts = [];
+    const alerts = window.FZWorkspace?.alerts(this) || [];
     mes.gastosFixos.forEach((g, expenseIndex) => {
       if (!g.pago && g.vencimento) {
         const day = parseInt(g.vencimento, 10);
         if (!isNaN(day)) {
-          const vDate = new Date(currentYear, this.currentMonth - 1, day);
+          const vDate = new Date(currentYear, this.currentMonth - 1, Math.min(day, new Date(currentYear, this.currentMonth, 0).getDate()));
           vDate.setHours(0,0,0,0);
 
           const diffTime = vDate.getTime() - today.getTime();

@@ -1,0 +1,116 @@
+/* The original responsive grid stays untouched until a widget is moved or hidden. */
+#tab-dashboard #summaryCards.fz-custom-home {
+  grid-template-columns: minmax(0,1fr);
+}
+#tab-dashboard #summaryCards.fz-custom-home > :is(section,nav) {
+  grid-area: auto / 1 / auto / -1;
+  order: 0;
+}
+#tab-dashboard #summaryCards.fz-custom-home > :is(.fz-main-sections,[hidden]) { display: none; }
+.fz-customize { display: block; margin: 16px auto; min-height: 44px; }
+.fz-device-settings label, .fz-widget-row, .fz-widget-row label, .fz-widget-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.fz-device-settings label, .fz-widget-row label {
+  cursor: pointer;
+  flex: 1;
+  color: var(--fz-text);
+  font-size: .9rem;
+}
+.fz-device-settings small { color: var(--fz-muted); display: block; }
+.fz-device-settings button { min-height: 44px; margin-top: 8px; }
+.fz-device-settings input[type=checkbox], .fz-widget-row input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--fz-primary);
+}
+.fz-widget-list { margin-block: 12px; }
+.fz-widget-row { gap: 4px; padding-block: 5px; border-bottom: 1px solid var(--fz-border); }
+.fz-widget-row button {
+  color: var(--fz-text);
+  background: var(--fz-card-raised);
+  border: 1px solid var(--fz-border);
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  font-size: 1.16rem;
+}
+.fz-widget-row button[aria-disabled=true] { color: var(--fz-muted); background: transparent; cursor: default; }
+.fz-widget-dialog footer { justify-content: space-between; margin-top: 12px; flex-wrap: wrap; }
+.fz-widget-dialog footer button { min-height: 44px; }
+:is(.fz-device-settings,.fz-widget-dialog) :focus-visible, .fz-customize:focus-visible {
+  outline: 2px solid var(--fz-primary);
+  outline-offset: 2px;
+}
+
+/* Keep every card in the original sequence, with a tappable top edge. */
+#tab-cartoes #cartoesGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 460px;
+  margin-inline: auto;
+  overflow: visible;
+  scroll-snap-type: none;
+  isolation: isolate;
+}
+#tab-cartoes #cartoesGrid .wallet-credit-card {
+  flex: none;
+  min-width: 0;
+  box-shadow: 0 -4px 14px rgb(5 12 27 / .18), 0 10px 20px rgb(5 12 27 / .12);
+}
+#tab-cartoes #cartoesGrid .wallet-credit-card:not(.is-selected) {
+  min-height: 0;
+  height: 87px;
+  padding-block: 12px 35px;
+  margin-bottom: -22px;
+}
+#tab-cartoes #cartoesGrid .wallet-credit-card:last-child { margin-bottom: 0; }
+#tab-cartoes #cartoesGrid .wallet-credit-card:not(.is-selected):last-child { height: 65px; padding-bottom: 12px; }
+#tab-cartoes #cartoesGrid .wallet-credit-card:not(.is-selected) > :not(.wallet-card-top) { display: none; }
+#tab-cartoes #cartoesGrid .wallet-credit-card.is-selected:not(:last-child) { margin-bottom: 10px; }
+#tab-cartoes #cartoesGrid .wallet-credit-card:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+#tab-cartoes #cartoesGrid .wallet-credit-card.is-amazon { background: linear-gradient(135deg,#384961,#111820); }
+
+@keyframes fz-unfold { from { opacity: .35; transform: translateY(-8px); } }
+@keyframes fz-sheet-in { from { transform: translateY(38px); opacity: .6; } }
+@media (prefers-reduced-motion: no-preference) {
+  #tab-cartoes #cartoesGrid .is-selected > :not(.wallet-card-top) { animation: fz-unfold .22s ease-out; }
+  .fz-home-dialog[open] { animation: fz-unfold .16s ease-out; }
+}
+@media (max-width: 640px) {
+  .modal-overlay.show:not(.zoni-overlay,.profile-overlay) { align-items: flex-end; padding: 0; animation: none; }
+  dialog.fz-home-dialog, .modal-overlay:not(.zoni-overlay,.profile-overlay) > .modal {
+    width: 100% !important;
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important;
+    overscroll-behavior: contain;
+    overflow-y: auto;
+  }
+  dialog.fz-home-dialog[open], .modal-overlay.show:not(.zoni-overlay,.profile-overlay) > .modal {
+    animation: fz-sheet-in .24s cubic-bezier(.2,.75,.25,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-content.active, .modal-overlay.show, .modal-overlay.show > .modal, dialog.fz-home-dialog[open] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  dialog.fz-home-dialog::backdrop, .modal-overlay.show:not(.zoni-overlay,.profile-overlay) {
+    background: var(--fz-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
