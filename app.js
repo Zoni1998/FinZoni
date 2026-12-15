@@ -1883,7 +1883,7 @@ REGRAS:
         this.conversationHistory = [{ role: 'system', content: sysPrompt }];
         
         const abasWelcome = {
-          dashboard: "Olá! Eu sou o Zoni, seu assistente financeiro. Posso analisar seus números, registrar movimentações e ajudar você a decidir o próximo passo. O que fazemos agora?",
+          dashboard: "O que vamos organizar hoje? Você pode me perguntar sobre suas contas, gastos ou metas.",
           diarias: "Olá! Sou o FinZoni, seu Gerente de Carreira. Analisei os seus dias trabalhados e a sua Produção. Quer dicas de como maximizar seus ganhos nas clínicas?",
           despesas: "Olá! Sou o FinZoni. Já listei todos os seus gastos fixos e variáveis. Quer que eu faça uma varredura para encontrarmos onde cortar gastos?",
           receitas: "Olá! Sou o FinZoni. Quer ajuda para analisar as suas fontes de renda e planejar o aumento do seu faturamento?",
@@ -2002,7 +2002,8 @@ REGRAS:
 
     if (this.conversationHistory.filter(msg => msg.role !== 'system').length <= 1) {
       html += `
-        <div class="zoni-suggestions" aria-label="Sugestões para o Zoni">
+        <div class="zoni-suggestions" role="group" aria-label="Ações rápidas">
+          <span class="zoni-suggestions-title" aria-hidden="true">Ações rápidas</span>
           <button onclick="app.usarSugestaoZoni('Quanto posso gastar até o fim do mês?')">Quanto posso gastar?</button>
           <button onclick="app.usarSugestaoZoni('Paguei uma despesa fixa')">Marcar conta como paga</button>
           <button onclick="app.usarSugestaoZoni('Trabalhei hoje em uma clínica')">Registrar produção</button>
@@ -2172,7 +2173,6 @@ REGRAS:
       histDiv.innerHTML += `
         <div id="iaLoadingIndicator" class="zoni-message-row is-assistant zoni-loading-row">
           <div class="zoni-message-bubble zoni-loading-bubble">
-            <span class="zoni-loading-spark" aria-hidden="true">✨</span>
             <span class="zoni-loading-text">Processando...</span>
             <span class="zoni-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
