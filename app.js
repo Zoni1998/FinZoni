@@ -4101,7 +4101,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       
       let badge = '';
       if (g.pago) {
-        badge = `<span class="shared-badge" style="background:var(--green-soft);color:var(--green);">🟢 Pago</span>`;
+        badge = `<span class="fz-paid-tag"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3.5 8 3 3 6-6"/></svg>Pago</span>`;
       } else if (g.vencimento) {
         const v = parseInt(g.vencimento);
         if (!isNaN(v)) {
@@ -4130,7 +4130,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       }
 
       fixHTML += `
-        <tr data-expense-index="${recordIndex}" style="opacity: ${g.pago ? '0.6' : '1'}; transition: opacity 0.2s;">
+        <tr data-expense-index="${recordIndex}"${g.pago ? ' class="fz-expense-paid"' : ''}>
           <td>
             ${escapeHTML(g.descricao)}
             ${g.compartilhado ? '<span class="shared-badge">50/50</span>' : ''}
