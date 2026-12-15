@@ -1310,7 +1310,25 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
   initial-value: 0;
 }
 
+@property --fz-lens-tail {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --fz-lens-head {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --fz-lens-pull {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @media (max-width: 768px) {
+  .fz-bottom-nav { touch-action: pan-y; }
+  .fz-bottom-nav.fz-lens-scrubbing { user-select: none; -webkit-user-select: none; }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .fz-bottom-nav {
       --fz-tab-lens-top: rgb(165 187 255 / .28);
@@ -1319,7 +1337,10 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
       --fz-tab-lens-shine: rgb(217 230 255 / .38);
       --fz-tab-lens-shadow: rgb(2 8 25 / .27);
       --fz-lens-alpha: 0;
-      transition: --fz-lens-slot 440ms cubic-bezier(.23,.76,.25,1);
+      transition: --fz-lens-slot 440ms cubic-bezier(.23,.76,.25,1),
+        --fz-lens-tail 350ms cubic-bezier(.18,.84,.28,1),
+        --fz-lens-head 350ms cubic-bezier(.18,.84,.28,1),
+        --fz-lens-pull 350ms cubic-bezier(.18,.84,.28,1);
     }
     :root.theme-light .fz-bottom-nav {
       --fz-tab-lens-top: rgb(255 255 255 / .90);
@@ -1353,8 +1374,8 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
       position: absolute;
       z-index: 0;
       top: 8px;
-      left: calc(9px + (100% - 14px) * var(--fz-lens-slot) / 6);
-      width: calc((100% - 14px) / 6 - 4px);
+      left: calc(9px + (100% - 14px) * var(--fz-lens-slot) / 6 - var(--fz-lens-tail, 0px));
+      width: calc((100% - 14px) / 6 - 4px + var(--fz-lens-tail, 0px) + var(--fz-lens-head, 0px));
       height: 51px;
       border-radius: 13px;
       border: 1px solid var(--fz-tab-lens-edge);
@@ -1380,6 +1401,10 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
         --fz-lens-tension: max(var(--fz-lens-wave), calc(-1 * var(--fz-lens-wave)));
         scale: calc(1 + var(--fz-lens-tension) * .09) calc(1 - var(--fz-lens-tension) * .045);
       }
+    }
+    .fz-bottom-nav.fz-lens-scrubbing { transition: none; }
+    .fz-bottom-nav.fz-lens-scrubbing::before {
+      scale: 1 calc(1 - var(--fz-lens-pull, 0) * .12);
     }
     @media (prefers-reduced-motion: reduce) {
       .fz-bottom-nav { transition: none; }
