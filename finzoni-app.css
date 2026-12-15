@@ -1293,3 +1293,93 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
     box-shadow: none !important;
   }
 }
+
+
+/* Uma lente móvel, com ampliação local enquanto passa sobre cada opção. */
+@property --fz-lens-slot {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (max-width: 768px) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .fz-bottom-nav {
+      --fz-tab-lens-top: rgb(165 187 255 / .28);
+      --fz-tab-lens-base: rgb(90 118 231 / .16);
+      --fz-tab-lens-edge: rgb(170 192 255 / .49);
+      --fz-tab-lens-shine: rgb(217 230 255 / .38);
+      --fz-tab-lens-shadow: rgb(2 8 25 / .27);
+      --fz-lens-alpha: 0;
+      transition: --fz-lens-slot 440ms cubic-bezier(.23,.76,.25,1);
+    }
+    :root.theme-light .fz-bottom-nav {
+      --fz-tab-lens-top: rgb(255 255 255 / .90);
+      --fz-tab-lens-base: rgb(111 143 248 / .23);
+      --fz-tab-lens-edge: rgb(104 131 213 / .47);
+      --fz-tab-lens-shine: rgb(255 255 255 / .92);
+      --fz-tab-lens-shadow: rgb(42 71 155 / .13);
+    }
+    :root.theme-amoled .fz-bottom-nav {
+      --fz-tab-lens-top: rgb(167 183 248 / .19);
+      --fz-tab-lens-base: rgb(99 122 210 / .12);
+      --fz-tab-lens-edge: rgb(161 180 244 / .42);
+      --fz-tab-lens-shine: rgb(207 220 255 / .26);
+      --fz-tab-lens-shadow: rgb(0 0 0 / .50);
+    }
+    body[data-active-tab="dashboard"] .fz-bottom-nav { --fz-lens-slot: 0; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="dashboard"] { --fz-tab-slot: 0; }
+    body[data-active-tab="despesas"] .fz-bottom-nav { --fz-lens-slot: 1; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="despesas"] { --fz-tab-slot: 1; }
+    body[data-active-tab="receitas"] .fz-bottom-nav { --fz-lens-slot: 2; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="receitas"] { --fz-tab-slot: 2; }
+    body[data-active-tab="investimentos"] .fz-bottom-nav { --fz-lens-slot: 3; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="investimentos"] { --fz-tab-slot: 3; }
+    body[data-active-tab="cartoes"] .fz-bottom-nav { --fz-lens-slot: 4; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="cartoes"] { --fz-tab-slot: 4; }
+    body[data-active-tab="movimentacoes"] .fz-bottom-nav { --fz-lens-slot: 5; --fz-lens-alpha: 1; }
+    .fz-bottom-item[data-fz-tab="movimentacoes"] { --fz-tab-slot: 5; }
+    .fz-bottom-nav::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      z-index: 0;
+      top: 8px;
+      left: calc(9px + (100% - 14px) * var(--fz-lens-slot) / 6);
+      width: calc((100% - 14px) / 6 - 4px);
+      height: 51px;
+      border-radius: 13px;
+      border: 1px solid var(--fz-tab-lens-edge);
+      background: linear-gradient(164deg, var(--fz-tab-lens-top), var(--fz-tab-lens-base) 61%);
+      -webkit-backdrop-filter: blur(7px) saturate(150%);
+      backdrop-filter: blur(7px) saturate(150%);
+      box-shadow: inset 0 1px 0 var(--fz-tab-lens-shine), 0 2px 6px var(--fz-tab-lens-shadow);
+      opacity: var(--fz-lens-alpha);
+    }
+    body[data-active-tab] .fz-bottom-nav .fz-bottom-item[data-fz-tab] {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      --fz-lens-distance: max(calc(var(--fz-lens-slot) - var(--fz-tab-slot)), calc(var(--fz-tab-slot) - var(--fz-lens-slot)));
+      --fz-lens-zoom: calc(1 + max(0, 1 - var(--fz-lens-distance) * 1.4) * .12 * var(--fz-lens-alpha));
+    }
+    .fz-bottom-item :is(svg, span) { transform: scale(var(--fz-lens-zoom, 1)); }
+    .fz-bottom-item:focus-visible { outline: 2px solid var(--fz-primary); outline-offset: -2px; }
+
+    @supports (scale: calc(1 + sin(1rad))) {
+      .fz-bottom-nav::before {
+        --fz-lens-wave: sin(calc(var(--fz-lens-slot) * 180deg));
+        --fz-lens-tension: max(var(--fz-lens-wave), calc(-1 * var(--fz-lens-wave)));
+        scale: calc(1 + var(--fz-lens-tension) * .09) calc(1 - var(--fz-lens-tension) * .045);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fz-bottom-nav { transition: none; }
+      .fz-bottom-nav::before { scale: 1; }
+      .fz-bottom-item :is(svg, span) { transform: none; }
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+      .fz-bottom-nav::before { background: var(--fz-card-raised); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: var(--fz-primary); }
+    }
+  }
+}
