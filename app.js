@@ -902,7 +902,7 @@ constructor() {
       overlay.classList.toggle('show', willOpen);
       document.body.classList.toggle('sidebar-open', willOpen);
     });
-    document.getElementById('mobileOverlay').addEventListener('click', (event) => { event.preventDefault(); });
+    document.getElementById('mobileOverlay').addEventListener('click', () => this.closeMobileMenu());
     document.getElementById('sidebarCloseBtn')?.addEventListener('click', () => this.closeMobileMenu());
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
