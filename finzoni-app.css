@@ -512,7 +512,21 @@ body {
     outline-offset: 2px;
   }
   .page-content { padding: 16px 15px 105px; }
-  .mobile-menu-btn { top: 21px; left: 20px; border-color: var(--fz-border); }
+  .mobile-menu-btn {
+    /* O cabeçalho fixo tem prioridade sobre o conteúdo, não sobre seu menu. */
+    position: fixed;
+    z-index: 1800;
+    top: calc(18px + env(safe-area-inset-top, 0px));
+    left: calc(15px + env(safe-area-inset-left, 0px));
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--fz-border);
+    border-radius: 10px;
+    background: var(--fz-card);
+    color: var(--fz-text);
+    box-shadow: var(--fz-shadow);
+  }
+  .mobile-menu-btn:focus-visible { outline: 2px solid var(--fz-primary); outline-offset: 2px; }
   #tab-dashboard .fz-home-heading { margin: 3px 0 19px; align-items: center; }
   #tab-dashboard .fz-home-heading h2 { font-size: 1.49rem; }
   #tab-dashboard .fz-home-heading p { font-size: .81rem; line-height: 1.45; }
