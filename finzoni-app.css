@@ -1044,3 +1044,140 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
   .fz-home-actions button:last-child { grid-column:1/-1; }
 }
 .fz-stmt-paste { margin-top: 6px; } .fz-stmt-paste textarea { width: 100%; min-height: 85px; font-size: 16px; }
+
+/* Início e Extrato: a hierarquia vem do texto e das divisórias, não de cartões empilhados. */
+#tab-dashboard .fz-home-heading h2,
+#tab-movimentacoes .fz-stmt-header h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(1.6rem, 3vw, 2.05rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.18;
+}
+#tab-dashboard #dashSaldoBancoCard.fz-balance-panel {
+  background: linear-gradient(125deg, #1d3270, #101d3d 80%);
+  border: 1px solid rgba(175,192,255,.18);
+  border-radius: 20px;
+  box-shadow: none;
+}
+:root.theme-amoled #tab-dashboard #dashSaldoBancoCard.fz-balance-panel {
+  background: linear-gradient(125deg, #171927, #0f0f11 74%);
+  border-color: var(--fz-border);
+}
+#tab-dashboard #dashSaldoBancoCard.fz-balance-panel::before { content: none; }
+#tab-dashboard .fz-balance-visibility { width: 44px; height: 44px; }
+#tab-dashboard .fz-balance-footer { padding-top: 12px; }
+#tab-dashboard .fz-home-actions button { min-height: 44px; border-radius: 10px; font-size: .86rem; }
+#tab-dashboard .fz-home-actions .fz-home-secondary {
+  background: transparent;
+  border-color: var(--fz-border);
+}
+#tab-dashboard .fz-home-actions .fz-home-secondary:hover { background: var(--fz-primary-soft); }
+#tab-dashboard .fz-home-priority {
+  grid-template-columns: minmax(0,1.14fr) minmax(0,.86fr);
+  grid-template-areas: "activity bills";
+  gap: 22px;
+}
+#tab-dashboard .fz-home-priority .fz-feed-card { grid-area: activity; }
+#tab-dashboard .fz-home-priority .fz-bills-card { grid-area: bills; }
+#tab-dashboard :is(.fz-bills-card,.fz-feed-card,.fz-income-card,.fz-reconcile-card,.fz-goals-strip,.fz-advanced) {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--fz-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 15px 0 0;
+}
+#tab-dashboard .fz-finance-layout.summary-grid { gap: 21px; }
+#tab-dashboard :is(.fz-month-summary,.fz-goals-strip,.fz-home-secondary-sections) { order: 0; }
+#tab-dashboard .fz-advanced { padding-top: 0; }
+#tab-dashboard .fz-advanced > summary { padding-inline: 0; }
+#tab-dashboard .fz-section-head { margin-bottom: 8px; gap: 8px; align-items: center; }
+#tab-dashboard .fz-section-head h3 { font-size: 1.11rem; }
+#tab-dashboard .fz-section-head .fz-link { min-height: 42px; }
+#tab-dashboard .fz-bill-date { flex-basis: 54px; padding: 5px 3px; border-radius: 6px; }
+#tab-dashboard .fz-activity-symbol { width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px; }
+#tab-dashboard .fz-activity-info strong { white-space: normal; overflow-wrap: anywhere; }
+#tab-dashboard .fz-stats-grid {
+  border-block: 1px solid var(--fz-border);
+  gap: 0;
+}
+#tab-dashboard .fz-stat {
+  background: none; border: 0; border-radius: 0;
+  padding: 13px 12px; min-height: 0; gap: 4px;
+}
+#tab-dashboard .fz-stat + .fz-stat { border-left: 1px solid var(--fz-border); }
+#tab-dashboard .fz-stat:last-child { grid-column: auto; }
+#tab-dashboard .fz-mini-goal { border: 0; border-radius: 0; padding: 8px 0; }
+#tab-dashboard .fz-card-footnote { color: var(--fz-muted); }
+#tab-dashboard .fz-home-secondary-sections .fz-section-kicker { display: none; }
+
+#tab-movimentacoes .fz-statement {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-inline: auto;
+  max-width: 1080px;
+}
+.fz-stmt-header { margin-block-end: 18px; }
+.fz-stmt-kicker {
+  margin: 0;
+  color: var(--fz-primary);
+  font-size: .69rem;
+  font-weight: 720;
+  letter-spacing: .10em;
+}
+#tab-movimentacoes .fz-stmt-filters { gap: 8px 12px; margin: 0 0 14px; }
+#tab-movimentacoes .fz-stmt-filters label { color: var(--fz-muted); font-weight: 600; }
+#tab-movimentacoes .fz-stmt-filters .form-input { min-height: 44px; padding-inline: 9px; }
+#tab-movimentacoes .fz-stmt-total {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-block: 1px solid var(--fz-border);
+  border-radius: 0;
+}
+.fz-stmt-total > div { min-width: 0; padding: 11px 12px; }
+.fz-stmt-total > div + div { border-inline-start: 1px solid var(--fz-border); }
+.fz-stmt-total dt { margin: 0 0 4px; color: var(--fz-muted); font-size: .74rem; font-weight: 550; line-height: 1.3; }
+.fz-stmt-total dd { margin: 0; font-size: .98rem; font-weight: 720; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fz-stmt-is-income { color: var(--fz-positive); }
+.fz-stmt-is-expense { color: var(--fz-negative); }
+#tab-movimentacoes #fzStmtCount { margin: 13px 0 9px; }
+.fz-stmt-day + .fz-stmt-day { margin-top: 14px; }
+.fz-stmt-day-title {
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--fz-border);
+  color: var(--fz-primary);
+  font-size: .81rem;
+  font-weight: 730;
+}
+.fz-stmt-day-rows { padding: 0; margin: 0; list-style: none; }
+.fz-stmt-entry { min-width: 0; }
+#tab-movimentacoes .fz-stmt-row { min-height: 52px; padding: 10px 0; align-items: center; }
+#tab-movimentacoes .fz-stmt-value { flex: 0 0 auto; text-align: right; font-weight: 700; }
+.fz-stmt-empty { padding: 12px 0 22px; }
+#tab-movimentacoes #fzStmtMore { margin-top: 8px; min-height: 44px; }
+#tab-movimentacoes #fzStmtMore[hidden] { display: none; }
+
+@media (max-width:768px) {
+  #tab-dashboard .fz-finance-layout.summary-grid { gap: 15px; }
+  #tab-dashboard .fz-home-priority,
+  #tab-dashboard .fz-home-secondary-sections { display: grid; grid-template-columns: minmax(0,1fr); gap: 15px; }
+  #tab-dashboard .fz-home-priority { grid-template-areas: "bills" "activity"; }
+  #tab-dashboard .fz-home-actions { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  #tab-dashboard .fz-home-actions button { grid-column: auto; padding-inline: 3px; font-size: .76rem; white-space: nowrap; }
+  #tab-dashboard .fz-stat { padding-inline: 7px; }
+  #tab-dashboard .fz-stat-head { gap: 4px; font-size: .7rem; }
+  #tab-dashboard .fz-stat strong { font-size: clamp(.85rem,4.1vw,1.14rem); }
+  #tab-dashboard .fz-stat small { line-height: 1.35; }
+  .fz-stmt-header { margin-block-end: 12px; }
+  .fz-stmt-total > div { padding: 9px 5px; }
+  .fz-stmt-total dt { font-size: .65rem; }
+  .fz-stmt-total dd { font-size: .81rem; }
+  #tab-movimentacoes .fz-stmt-row { gap: 7px; }
+  #tab-movimentacoes .fz-stmt-value { font-size: .79rem; }
+}
