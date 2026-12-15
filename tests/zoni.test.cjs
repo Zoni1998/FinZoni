@@ -133,7 +133,12 @@ test('tool execution crash leaves a valid history and saves earlier mutations', 
 });
 test('client preserves HTTP status without exposing non-JSON error pages', async () => {
   const { sandbox } = fixture();
-  sandbox.fetch = async () => new Response('<html>private diagnostics</html>', { status: 503 });
+  assert.match((await sandbox.window.nvidiaProxy({})).error.message, /HTTP 401/);
+  vm.runInContext("sbClient = { auth: { getSession: async () => ({ data: { session: { access_token: 'example' } } }) } }", sandbox);
+  sandbox.fetch = async (url, options) => {
+    assert.equal(options.headers.Authorization, undefined);
+    return new Response('<html>private diagnostics</html>', { status: 503 });
+  };
   const result = await sandbox.window.nvidiaProxy({});
   assert.match(result.error.message, /HTTP 503/); assert.ok(!result.error.message.includes('private'));
 });
@@ -243,4 +248,63 @@ test('installment totals use cents, string amounts and last-installment adjustme
   assert.equal(app.calcCartaoEmAberto('c', '2026-08'), 100);
   assert.equal(app.calcFaturaCartao('c', '2026-13'), 0);
   assert.equal(app.parcelasFaturaCartao('c', '2026-10')[0].valor, 33.34);
+});
+
+test('sessão nova sem registro começa vazia e gravações antigas não seguem a troca de titular', async () => {
+  const {app,sandbox}=fixture();
+  const dm=app.dm;
+  dm.userId='a';
+  dm.data.meses[8].notas='privado';
+  dm._save=async()=>{throw Error('gravação indevida')};
+  const pending=dm.queueSave();
+  dm.userId='b';
+  assert.equal(await pending,false);
+  vm.runInContext('sbClient = {from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null})})}',sandbox);
+  assert.equal(await dm.load(),true);
+  assert.equal(dm.data.meses[8].notas,'');
+  assert.equal(dm.data.clinicas.length,0);
+  assert.equal(dm.data.perfil.fzOnboarding,'pending');
+});
+
+test('chat mantém consulta e resposta de extrato fora dos turnos enviados à NVIDIA', async () => {
+  const {app,element,sandbox}=fixture();
+  sandbox.window.FZInsights=require('../finzoni-insights.js');
+  app.dm.data.extratoDespezzas={rows:[{date:'2026-08-01',label:'Loja particular',cents:-100,kind:'expense'}]};
+  app.conversationHistory=[{role:'system',content:'Teste'}];
+  let sent;
+  app.callNvidia=async messages=>{sent=messages;return {content:'Resposta'}};
+  element('iaChatInput').value='Quanto gastei no extrato este mês?';
+  await app.enviarMensagemIA();
+  assert.equal(sent,undefined);
+  assert.match(app.conversationHistory.at(-1).content,/Loja particular/);
+  element('iaChatInput').value='Explique juros compostos';
+  await app.enviarMensagemIA();
+  assert.ok(sent);
+  assert.doesNotMatch(JSON.stringify(sent),/Loja particular|Quanto gastei no extrato/);
+});
+
+test('compatibilidade da Zoni exige o mesmo titular e omite credenciais no backup', async () => {
+  const {app,sandbox}=fixture();
+  sandbox.window.app=app;
+  app.dm.userId='a';
+  app.dm.data.nvidiaApiKey='fixture';
+  vm.runInContext("sbClient={auth:{getSession:async()=>({data:{session:{access_token:'example',user:{id:'a'}}}})}}",sandbox);
+  let calls=0;
+  sandbox.fetch=async (url,options)=>{
+    calls++;
+    assert.equal(JSON.parse(options.body).apiKey,'fixture');
+    return Response.json({ok:true});
+  };
+  assert.equal((await sandbox.window.nvidiaProxy({action:'models'})).data.ok,true);
+  app.dm.userId='b';
+  assert.match((await sandbox.window.nvidiaProxy({})).error.message,/401/);
+  assert.equal(calls,1);
+  let backup;
+  sandbox.Blob=Blob;
+  sandbox.URL={createObjectURL(blob){backup=blob;return 'blob:example'},revokeObjectURL(){}};
+  sandbox.document.createElement=()=>({click(){}});
+  sandbox.showToast=()=>{};
+  app.dm.exportData();
+  assert.equal(JSON.parse(await backup.text()).nvidiaApiKey,undefined);
+  assert.equal(app.dm.data.nvidiaApiKey,'fixture');
 });

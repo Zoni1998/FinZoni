@@ -1,0 +1,13 @@
+#fzBanking > div, #fzBanking > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+#fzBanking > div > div, #fzBanking ul {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+#fzBanking strong { margin-right: auto; }
+#fzBanking ul { max-height: 16rem; overflow: auto; list-style: none; padding: 0; }
+#fzBanking li { padding: .6rem 0; border-bottom: 1px solid var(--fz-border); }

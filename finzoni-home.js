@@ -77,13 +77,15 @@
         dueSoon = [...earlier, ...bills, ...following].filter(b => !b.paid && b.due && b.due <= horizon).reduce((acc, b) => acc + cents(b.amount), 0);
       }
     }
-    const buckets = { gnosis: 0, benefits: 0, advance: 0, other: 0, total: 0 };
+    const buckets = { salary: 0, benefits: 0, sources: 0, other: 0, total: 0 };
+    const sources = (db.clinicas || []).map(source => norm(source.nome)).filter(Boolean);
     for (const row of month.outrasReceitas || []) {
       const value = cents(row.valor);
       if (value === null || !validDate(row.data) || row.data > today || !row.data.startsWith(year + '-' + String(selected).padStart(2, '0'))) continue;
       const name = norm(row.descricao);
       const bucket = /\b(?:vale[- ]?(?:transporte|alimentacao|refeicao)|va|vt)\b/.test(name) ? 'benefits'
-        : name.includes('gnosis') || name.includes('cms catiri') ? 'gnosis' : name.includes('advance') ? 'advance' : 'other';
+        :  /\b(salario|contracheque)\b/.test(name) ? 'salary'
+        : sources.some(source => (' ' + name + ' ').includes(' ' + source + ' ')) ? 'sources' : 'other';
       buckets[bucket] += value;
       buckets.total += value;
     }
