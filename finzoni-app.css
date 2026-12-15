@@ -1682,3 +1682,48 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
   background: #181e35;
   border-color: #343d5d;
 }
+
+/* Vidro só no painel lateral: o conteúdo atrás desfoca, o texto fica nítido. */
+:root {
+  --fz-sidebar-glass: rgb(16 24 42 / .77);
+  --fz-sidebar-glint: rgb(132 161 241 / .13);
+  --fz-sidebar-selection: var(--fz-primary);
+}
+:root.theme-light {
+  --fz-sidebar-glass: rgb(249 252 255 / .82);
+  --fz-sidebar-glint: rgb(255 255 255 / .68);
+  --fz-sidebar-selection: #3b50c4;
+}
+:root.theme-amoled {
+  --fz-sidebar-glass: rgb(9 9 11 / .81);
+  --fz-sidebar-glint: rgb(143 156 226 / .10);
+}
+
+#sidebar { background: var(--fz-sidebar) !important; }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #sidebar {
+    background: radial-gradient(ellipse at 4% 0%, var(--fz-sidebar-glint), transparent 54%),
+      var(--fz-sidebar-glass) !important;
+    border-color: var(--fz-glass-edge) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(128%) !important;
+    backdrop-filter: blur(16px) saturate(128%) !important;
+    box-shadow: inset 0 1px 0 var(--fz-glass-sheen),
+      inset 0 -1px 0 var(--fz-border), 0 12px 35px var(--fz-glass-shadow) !important;
+  }
+  #sidebar .nav-item.active { color: var(--fz-sidebar-selection) !important; }
+  @media (max-width: 768px) {
+    #mobileOverlay.show { background: rgb(0 0 0 / .46); }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  #sidebar {
+    background: var(--fz-sidebar) !important;
+    border-color: var(--fz-border) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  #mobileOverlay.show { background: rgb(0 0 0 / .70); }
+}
