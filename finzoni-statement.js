@@ -67,6 +67,12 @@
     }
     return Array.from(r.values()).sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
+  function reviewed(row, kind) {
+    if (!Object.hasOwn(kinds,kind) || !(row.kind==='review'||row.reviewed)) return null;
+    if ((kind==='income' && row.cents<0) || (kind==='expense' && row.cents>0)) return null;
+    return {...row,kind,reviewed:true,note:kind==='review'?'Aguardando revisão.':
+      row.copies>1?'Grupo conferido. Considerado uma única vez.':'Classificado manualmente.'};
+  }
   function totals(rows) {
     return rows.reduce((t,r)=>{
       if(r.kind==='income')t.income+=Math.abs(r.cents);
@@ -166,6 +172,33 @@
           meta.textContent=[row.account||'Conta não identificada',kinds[row.kind]||kinds.review,row.copies>1?row.copies+' registros iguais':null].filter(Boolean).join(' · ');
           entry.append(title,meta);
           if(row.note){const note=document.createElement('small');note.textContent=row.note;entry.append(note);}
+          if(row.kind==='review'||row.reviewed) {
+            const picker=document.createElement('select');
+            picker.className='form-input fz-review';
+            picker.setAttribute('aria-label','Classificar '+row.label);
+            for(const [kind,label] of Object.entries(kinds)) {
+              if(reviewed(row,kind)) picker.add(new Option(label,kind));
+            }
+            picker.value=row.kind;
+            picker.onchange=async()=>{
+              const dm=window.app?.dm, next=reviewed(row,picker.value);
+              picker.value=row.kind;
+              if (!dm?.userId || !next || !dataRows().includes(row)) return;
+              if (!confirm('Classificar como '+kinds[next.kind]+'? Apenas o extrato será alterado.'+
+                  (row.copies>1?' O grupo de registros iguais contará uma única vez.':''))) return;
+              const prior=dm.data.extratoDespezzas;
+              const update={...prior,rows:prior.rows.map(r=>r===row?next:r),updatedAt:new Date().toISOString()};
+              dm.data.extratoDespezzas=update;
+              picker.disabled=true;
+              if(!await dm.saveNow()){
+                if(dm.data.extratoDespezzas===update)dm.data.extratoDespezzas=prior;
+                showToast('Não foi possível salvar a classificação.','error');
+              }
+              draw();
+              window.app.checkAlerts();
+            };
+            entry.append(picker);
+          }
           const formatted=format(row.cents);
           value.textContent=row.cents>0&&!formatted.includes('*') ? '+'+formatted : formatted;
           value.className='fz-stmt-value';
@@ -183,7 +216,8 @@
       draw();
       el('fzStatement').scrollIntoView({block:'start'});
     }));
-    el('btnPrivacy')?.addEventListener('click',()=>setTimeout(draw,0));
+    document.addEventListener('fz-privacy',draw);
+    document.addEventListener('fz-refresh-statement',draw);
     function prepare(text) {
       pending=null;el('fzStmtCommit').disabled=true;
       try {
@@ -215,5 +249,5 @@
     });
     draw();
   }
-  return {normalize,grouped,merge,totals,preview,groupByDay,dayLabel,mount};
+  return {normalize,grouped,merge,reviewed,totals,preview,groupByDay,dayLabel,mount};
 });

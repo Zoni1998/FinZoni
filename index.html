@@ -15,6 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
   <link rel="stylesheet" href="finzoni-app.css?v=21">
+  <link rel="stylesheet" href="finzoni-plan.css?v=1">
+  <link rel="stylesheet" href="finzoni-insights.css?v=1">
+  <link rel="stylesheet" href="finzoni-experience.css?v=1">
+  <link rel="stylesheet" href="finzoni-profile.css?v=1">
+  <link rel="stylesheet" href="finzoni-banking.css?v=1">
+  <link rel="stylesheet" href="finzoni-workspace.css?v=1">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -157,6 +163,10 @@
         <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
           <span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span> <span class="fz-side-label">Início</span>
         </button>
+        <button class="nav-item" data-tab="planejar" id="nav-planejar">
+          <span class="nav-icon"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg></span>
+          <span class="fz-side-label">Planejar</span>
+        </button>
         <button class="nav-item" data-tab="diarias" id="nav-diarias">
           <span class="nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span> <span class="fz-side-label">Rendimentos</span>
         </button>
@@ -270,7 +280,7 @@
           </section>
 
           <div class="fz-finance-layout summary-grid" id="summaryCards">
-            <section class="fz-balance-panel" id="dashSaldoBancoCard" aria-label="Saldo anotado no Itaú">
+            <section class="fz-balance-panel" id="dashSaldoBancoCard" aria-label="Saldo anotado">
               <svg class="fz-engraving" aria-hidden="true" viewBox="0 0 400 340" preserveAspectRatio="none" fill="none" stroke-width=".85">
                 <defs>
                   <path id="fz-curve" d="M-80 390C100 155 235 370 330 140S420 140 570 16"/>
@@ -293,7 +303,7 @@
                 <use href="#fz-ribbon" stroke="#438bff" transform="translate(0 340) scale(1 -1)"/>
               </svg>
               <div class="fz-balance-topline">
-                <span class="fz-account-chip"><span class="fz-bank-symbol" aria-hidden="true">Itaú</span> Conta Itaú <span class="fz-account-type"> · Manual</span></span>
+                <span class="fz-account-chip"><span class="fz-bank-symbol" aria-hidden="true">FZ</span> Minha conta <span class="fz-account-type"> · Manual</span></span>
                 <button class="fz-balance-visibility" type="button" onclick="app.togglePrivacy()" title="Mostrar ou ocultar valores" aria-label="Alternar privacidade dos valores">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
@@ -321,6 +331,11 @@
               <button class="fz-home-secondary" type="button" onclick="document.getElementById('nav-movimentacoes').click()"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h4"/></svg><span>Ver extrato<small>Consulte suas movimentações</small></span></button>
             </nav>
 
+            <button class="fz-plan-entry" type="button" onclick="FZWorkspace.open('fluxo')">
+              <svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M6 15l5-6 4 3 6-8m-6 0h6v6"/></svg>
+              <span>Posso gastar?</span><small>Ver previsão e simular</small>
+              <svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
             <div class="fz-main-sections fz-home-priority">
               <section class="fz-bills-card" aria-labelledby="fzBillsTitle">
                 <div class="fz-section-head">
@@ -366,7 +381,7 @@
                 <div class="fz-section-head"><div><span class="fz-section-kicker">RECEBIDO × PREVISTO</span><h3 id="fzIncomeTitle">Entradas do mês</h3></div>
                   <button class="fz-link" type="button" onclick="document.getElementById('nav-receitas').click()">Ver entradas <span aria-hidden="true">↗</span></button></div>
                 <div id="fzIncomeList" class="fz-bills-list"></div>
-                <p class="fz-card-footnote">Recebido = entradas registradas, não extrato. Produção, previsão e benefícios não são somados ao saldo Itaú.</p>
+                <p class="fz-card-footnote">Recebido = entradas registradas, não extrato. Produção, previsão e benefícios não são somados ao saldo anotado.</p>
               </section>
               <section class="fz-reconcile-card" aria-labelledby="fzReconcileTitle">
                 <div class="fz-section-head"><div><span class="fz-section-kicker">CONCILIAÇÃO</span><h3 id="fzReconcileTitle">Conferir</h3></div></div>
@@ -395,7 +410,7 @@
             <div class="section-header">
               <div>
                 <div class="section-title">Previsão de Salário</div>
-                <div class="section-subtitle">Baseado nos dias previstos por clínica</div>
+                <div class="section-subtitle">Baseado nos dias previstos por fonte de renda</div>
               </div>
             </div>
             <div class="forecast-grid" id="forecastGrid"></div>
@@ -428,7 +443,7 @@
           </div>
           <div class="charts-grid">
             <div class="chart-card">
-              <div class="card-header"><span class="card-title">Diárias por Clínica</span></div>
+              <div class="card-header"><span class="card-title">Diárias por Fonte de renda</span></div>
               <canvas id="chartDiarias"></canvas>
             </div>
             <div class="chart-card">
@@ -454,6 +469,17 @@
         </div>
 
         <!-- ═══════════ TAB: DIÁRIAS ═══════════ -->
+        <div class="tab-content" id="tab-planejar">
+          <h2>Planejar</h2>
+          <nav class="fz-lenses" aria-label="Ferramentas de planejamento">
+            <button type="button" data-view="fluxo">Previsão</button>
+            <button type="button" data-view="relatorio">Relatórios</button>
+            <button type="button" data-view="bens">Patrimônio</button>
+          </nav>
+          <p class="fz-note fz-privacy-hint">Use o ícone de olho para visualizar os valores e simular compras.</p>
+          <div id="fzPlanningBody"></div>
+        </div>
+
         <div class="tab-content" id="tab-diarias">
           <!-- Mode Toggle -->
           <div class="mode-toggle">
@@ -482,11 +508,11 @@
 
             <!-- Accumulated totals -->
             <div class="card">
-              <div class="card-header"><span class="card-title">Acumulado por Clínica</span></div>
+              <div class="card-header"><span class="card-title">Acumulado por Fonte de renda</span></div>
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Clínica</th>
+                    <th>Fonte de renda</th>
                     <th class="text-right">Dias</th>
                     <th class="text-right">Diárias</th>
                     <th class="text-right" style="color:var(--cyan)">Comissão</th>
@@ -501,11 +527,11 @@
           <!-- MANUAL MODE -->
           <div id="diariasManualSection" class="hidden">
             <div class="card">
-              <div class="card-header"><span class="card-title">Resumo Mensal por Clínica</span></div>
+              <div class="card-header"><span class="card-title">Resumo Mensal por Fonte de renda</span></div>
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Clínica</th>
+                    <th>Fonte de renda</th>
                     <th class="text-right">Dias Previstos</th>
                     <th class="text-right">Valor Previsto</th>
                     <th class="text-right">Dias Reais</th>
@@ -613,7 +639,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Clínica</th>
+                  <th>Fonte de renda</th>
                   <th class="text-right">Dias Trabalhados</th>
                   <th class="text-right">Diárias</th>
                   <th class="text-right" style="color:var(--cyan)">Comissão</th>
@@ -678,7 +704,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Clínica</th>
+                  <th>Fonte de renda</th>
                   <th class="text-right">Dias</th>
                   <th class="text-right">Diárias</th>
                   <th class="text-right" style="color:var(--cyan)">Comissão</th>
@@ -955,7 +981,7 @@
           </div>
 
           <div class="wallet-dots" id="cartoesDots" aria-hidden="true"></div>
-          <p class="wallet-cards-disclaimer">Informações cadastradas manualmente. Não há sincronização em tempo real com o Itaú.</p>
+          <p class="wallet-cards-disclaimer">Informações cadastradas manualmente. Não há sincronização em tempo real com o banco.</p>
 
           <section class="wallet-summary" id="walletSummary" aria-live="polite">
             <div class="wallet-summary-top">
@@ -1057,7 +1083,7 @@
           <div class="tab-content" id="tab-movimentacoes">
             <section class="fz-statement" id="fzStatement" aria-labelledby="fzStmtTitle">
               <header class="fz-stmt-header">
-                <p class="fz-stmt-kicker">DESPEZZAS · HISTÓRICO IMPORTADO</p>
+                <p class="fz-stmt-kicker">HISTÓRICO IMPORTADO</p>
                 <h2 id="fzStmtTitle">Extrato de movimentações</h2>
                 <p class="fz-stmt-muted">Não altera o orçamento nem o saldo anotado do FinZoni.</p>
               </header>
@@ -1139,7 +1165,7 @@
           <div class="section-header">
             <div>
               <div class="section-title">Configurações</div>
-              <div class="section-subtitle">Gerencie clínicas, categorias e dados</div>
+              <div class="section-subtitle">Gerencie fontes de renda, categorias e dados</div>
             </div>
           </div>
             
@@ -1158,11 +1184,9 @@
             <div class="card mb-3">
               <h2 class="card-title">Inteligência Artificial</h2>
               <div class="form-group mt-3">
-                <label class="form-label">Chave da API (NVIDIA)</label>
-                <div class="flex gap-2">
-                  <input type="password" class="form-input" id="nvidiaApiKey" placeholder="nvapi-...">
-                  <button class="btn" style="background-color: var(--purple); color: white;" onclick="app.saveNvidiaKey()">Salvar Chave</button>
-                </div>
+                <label class="form-check"><input type="checkbox" id="fzSuggestCategories"> Sugerir categorias automaticamente com a NVIDIA</label>
+                <p class="fz-note">Se ativado, a descrição da despesa e os nomes das categorias serão enviados para análise.</p>
+                <p class="fz-note">Consultas locais ao extrato e simulações ficam no dispositivo. Outras conversas usam a NVIDIA com autenticação pelo servidor.</p>
                 <div class="form-group mt-3">
                   <label class="form-label">Modelo de Inteligência Artificial</label>
                   <div class="flex gap-2">
@@ -1172,14 +1196,20 @@
                     <button class="btn btn-secondary" onclick="app.carregarModelosNvidia()" id="btnCarregarModelos">Carregar da Nuvem</button>
                   </div>
                 </div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 5px;">Acesse <a href="https://build.nvidia.com" target="_blank" style="color:var(--purple);">build.nvidia.com</a> para gerar sua chave. A chave fica salva de forma segura na nuvem se você estiver logado.</div>
               </div>
             </div>
 
+          <section class="card mb-3" id="fzUndo">
+            <h2 class="card-title">Histórico de alterações</h2>
+            <p class="fz-note">Últimas gravações nesta sessão. Ao sair ou recarregar, o histórico é apagado. Desfazer restaura a gravação anterior desta aba.</p>
+            <ol></ol>
+            <button class="btn btn-ghost" type="button" disabled>Desfazer última alteração</button>
+            <p role="status"></p>
+          </section>
           <!-- Clinics -->
           <div class="card mb-3">
             <div class="card-header">
-              <span class="card-title">Clínicas</span>
+              <span class="card-title">Fontes de renda</span>
               <button class="btn btn-ghost btn-sm" id="btnAddClinica">+ Adicionar</button>
             </div>
             <table class="data-table">
@@ -1453,12 +1483,12 @@
   <div class="modal-overlay" id="modalClinica">
     <div class="modal">
       <div class="modal-header">
-        <h2 class="modal-title">Adicionar Clínica</h2>
+        <h2 class="modal-title">Adicionar Fonte de renda</h2>
         <button class="modal-close" onclick="closeModal('modalClinica')">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">Nome</label>
-        <input type="text" class="form-input" id="clinicaNome" placeholder="Ex: Clínica Nova">
+        <input type="text" class="form-input" id="clinicaNome" placeholder="Ex: Fonte de renda Nova">
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -1878,7 +1908,7 @@
     <h2 id="fzCashTitle">Saldo anotado e próximo pagamento</h2>
     <p>Informe apenas o dinheiro disponível na conta. Não inclua reservas, metas, benefícios nem valores ainda não recebidos.</p>
     <form onsubmit="app.saveWebCashEditor(event)">
-      <label>Saldo Itaú disponível (R$)<input class="form-input" id="fzCashInput" type="number" step="0.01" inputmode="decimal" placeholder="Deixe em branco para manter"></label>
+      <label>Saldo disponível (R$)<input class="form-input" id="fzCashInput" type="number" step="0.01" inputmode="decimal" placeholder="Deixe em branco para manter"></label>
       <label>Data do saldo, se alterado<input class="form-input" id="fzCashDate" type="date"></label>
       <label>Data prevista do próximo pagamento<input class="form-input" id="fzPayDate" type="date"></label>
       <small>Sem uma data, a sobra até o próximo pagamento não é calculada.</small>
@@ -1905,11 +1935,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
   
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="zoni-context.js?v=354"></script>
-  <script src="finzoni-home.js?v=1"></script>
+  <script src="zoni-context.js?v=355"></script>
+  <script src="finzoni-home.js?v=2"></script>
   <script src="finzoni-nav-gesture.js?v=1"></script>
-  <script src="app.js?v=390"></script>
-  <script src="finzoni-statement.js?v=3"></script>
+  <script src="finzoni-plan.js?v=1"></script>
+  <script src="finzoni-insights.js?v=1"></script>
+  <script src="finzoni-experience.js?v=1"></script>
+  <script src="finzoni-profile.js?v=1"></script>
+  <script src="finzoni-banking.js?v=1"></script>
+  <script src="finzoni-workspace.js?v=1"></script>
+  <script src="app.js?v=391"></script>
+  <script src="finzoni-statement.js?v=4"></script>
 </body>
 </html>
 
