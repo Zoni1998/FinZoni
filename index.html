@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=4">
+  <link rel="stylesheet" href="finzoni-app.css?v=5">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -295,6 +295,7 @@
             <nav class="fz-home-actions" aria-label="Ações rápidas">
               <button class="fz-home-primary" type="button" onclick="document.getElementById('fzRegisterDialog').showModal()">+ Registrar</button>
               <button class="fz-home-secondary" type="button" onclick="app.consultarIA()">Abrir Zoni</button>
+              <button class="fz-home-secondary" type="button" onclick="document.getElementById('nav-extrato').click();document.getElementById('fzStatement').scrollIntoView({block:'start'})">Ver extrato</button>
             </nav>
 
             <section class="fz-month-summary" aria-label="Resumo mensal">
@@ -1028,6 +1029,34 @@
 
           <!-- ═══════════ TAB: EXTRATO ANUAL ═══════════ -->
           <div class="tab-content" id="tab-extrato">
+            <section class="card fz-statement" id="fzStatement" aria-labelledby="fzStmtTitle">
+              <h2 id="fzStmtTitle">Extrato de movimentações</h2>
+              <p class="fz-stmt-muted">Histórico importado do Despezzas. Não altera seu orçamento, saldo anotado, contas fixas nem faturas.</p>
+              <div class="fz-stmt-filters">
+                <label>Buscar<input class="form-input" type="search" id="fzStmtSearch" placeholder="Descrição, conta ou categoria"></label>
+                <label>De<input class="form-input" type="date" id="fzStmtStart"></label>
+                <label>Até<input class="form-input" type="date" id="fzStmtEnd"></label>
+                <label>Tipo<select class="form-input" id="fzStmtKind">
+                  <option value="">Todos</option><option value="expense">Despesas</option><option value="income">Receitas</option>
+                  <option value="transfer">Transferências</option><option value="investment">Investimentos</option>
+                  <option value="cardPayment">Pagamentos de fatura</option><option value="matched">Já representado</option><option value="review">A conferir</option>
+                </select></label>
+              </div>
+              <p id="fzStmtSummary" class="fz-stmt-total" aria-live="polite"></p>
+              <p id="fzStmtCount" class="fz-stmt-muted"></p>
+              <div id="fzStmtRows" class="fz-stmt-list"></div>
+              <button class="btn btn-outline" id="fzStmtMore" type="button" hidden>Ver mais</button>
+              <details class="fz-stmt-import"><summary>Importar CSV do Despezzas</summary>
+                <p class="fz-stmt-muted">Confira a prévia antes de gravar. Linhas iguais ou ambíguas ficam fora dos totais até conferência.</p>
+                <label for="fzStmtFile">Arquivo CSV</label><input id="fzStmtFile" type="file" accept=".csv,text/csv,text/tab-separated-values">
+                <details class="fz-stmt-paste"><summary>Colar CSV como texto</summary>
+                  <label for="fzStmtPaste">Texto CSV</label><textarea class="form-input" id="fzStmtPaste" rows="4"></textarea>
+                  <button class="btn btn-outline" id="fzStmtPreviewText" type="button">Revisar texto</button>
+                </details>
+                <p id="fzStmtStatus" class="fz-stmt-muted" aria-live="polite"></p>
+                <button class="btn btn-primary" id="fzStmtCommit" type="button" disabled>Gravar no extrato</button>
+              </details>
+            </section>
             <div class="section-header">
               <div>
                 <div class="section-title">📅 Extrato Anual</div>
@@ -1834,6 +1863,7 @@
   <script src="zoni-context.js?v=353"></script>
   <script src="finzoni-home.js?v=1"></script>
   <script src="app.js?v=383"></script>
+  <script src="finzoni-statement.js?v=1"></script>
 </body>
 </html>
 
