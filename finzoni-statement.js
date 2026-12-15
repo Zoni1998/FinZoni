@@ -137,7 +137,10 @@
     }
     for(const id of ['fzStmtSearch','fzStmtStart','fzStmtEnd','fzStmtKind'])el(id).addEventListener('input',()=>{limit=60;draw();});
     el('fzStmtMore').addEventListener('click',()=>{limit+=60;draw();});
-    el('nav-extrato')?.addEventListener('click',()=>setTimeout(draw,0));
+    el('nav-movimentacoes')?.addEventListener('click',()=>requestAnimationFrame(()=>{
+      draw();
+      el('fzStatement').scrollIntoView({block:'start'});
+    }));
     el('btnPrivacy')?.addEventListener('click',()=>setTimeout(draw,0));
     function prepare(text) {
       pending=null;el('fzStmtCommit').disabled=true;
