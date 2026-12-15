@@ -505,7 +505,7 @@ constructor() {
     const reveal = input.type === 'password';
     input.type = reveal ? 'text' : 'password';
     if (button) {
-      button.textContent = reveal ? '◌' : '◉';
+      button.dataset.revealed = String(reveal);
       button.setAttribute('aria-label', reveal ? 'Ocultar senha' : 'Mostrar senha');
     }
   }
@@ -845,7 +845,7 @@ constructor() {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'amoled' ? '#000000' : (theme === 'light' ? '#f8fafc' : '#0a0a1a'));
+      themeMeta.setAttribute('content', theme === 'amoled' ? '#000000' : (theme === 'light' ? '#f4f6fb' : '#0b101b'));
     }
   }
 
@@ -3159,7 +3159,8 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       feed.innerHTML = recent.length ? recent.slice(0, 6).map(row => {
         const isIn = row.kind === 'income';
         const isTransfer = row.kind === 'transfer';
-        const symbol = isTransfer ? '⇄' : isIn ? '↙' : '↗';
+        const arrow = isTransfer ? 'M3 8h18l-5-5M21 16H3l5 5' : isIn ? 'M19 5 5 19M5 8v11h11' : 'M5 19 19 5M8 5h11v11';
+        const symbol = '<svg class="fz-line" viewBox="0 0 24 24"><path d="' + arrow + '"/></svg>';
         const amount = (isIn ? '+' : '−') + ' ' + formatCurrency(Math.abs(row.valor));
         return '<div class="fz-activity">' +
           '<span class="fz-activity-symbol ' + row.kind + '" aria-hidden="true">' + symbol + '</span>' +
@@ -3869,7 +3870,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     const totalPct = totalPrevisto > 0 ? Math.min(100, (totalRealizado / totalPrevisto) * 100) : 0;
     itemsHTML += `
       <div class="forecast-item" style="border:1px solid var(--border-light);background:var(--bg-card);">
-        <div class="forecast-label" style="font-weight:700;color:var(--text-primary);">💰 Salário Previsto</div>
+        <div class="forecast-label" style="font-weight:700;color:var(--text-primary);">Salário Previsto</div>
         <div style="font-size:1.4rem;font-weight:800;color:var(--green);margin:8px 0;">${formatCurrency(totalPrevisto)}</div>
         <div style="font-size:0.82rem;color:var(--text-secondary);">
           Realizado: <strong class="value-positive">${formatCurrency(totalRealizado)}</strong>
@@ -4356,7 +4357,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     let dHTML = '';
     let totalSalario = 0;
 
-    document.getElementById('salarioMesTitle').textContent = `💰 Salário do Mês (Diárias de ${prevMonthName})`;
+    document.getElementById('salarioMesTitle').textContent = `Salário do Mês (Diárias de ${prevMonthName})`;
 
     if (prevMonth >= 1) {
       const prevMes = this.dm.getMonth(prevMonth);
@@ -4463,7 +4464,7 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
     let totalProducao = 0;
 
     document.getElementById('producaoMesTitle').textContent =
-      `📋 Produção de ${MONTHS[m - 1]} (será salário de ${nextMonthName})`;
+      `Produção de ${MONTHS[m - 1]} (será salário de ${nextMonthName})`;
     document.getElementById('producaoMesDesc').textContent =
       `Diárias trabalhadas neste mês — esse valor será sua receita em ${nextMonthName}`;
 

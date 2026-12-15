@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="1024" height="1024"><defs>
+        <linearGradient id="fz-blue" x2=".8" y2="1">
+          <stop stop-color="#368aff"/><stop offset=".55" stop-color="#164bea"/><stop offset="1" stop-color="#102399"/>
+        </linearGradient>
+        <linearGradient id="fz-fold" x2=".2" y2="1">
+          <stop stop-color="#7bdfff"/><stop offset="1" stop-color="#e2f6ff"/>
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="7" fill="url(#fz-blue)"/>
+      <path fill="url(#fz-fold)" d="M8 8.5Q8.4 7 10 7H25L20 12H7Z"/>
+      <path fill="url(#fz-fold)" d="M7 25L12 20H25L24 23.5Q23.6 25 22 25Z"/>
+      <path fill="#fff" d="M22 7H25L24.4 10Q24.2 11 23 12L10 25H7L7.6 22Q7.8 21 9 20Z"/></svg>
