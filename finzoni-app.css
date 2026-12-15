@@ -1228,3 +1228,64 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
   #tab-movimentacoes .fz-stmt-row { gap: 7px; }
   #tab-movimentacoes .fz-stmt-value { font-size: .79rem; }
 }
+
+
+/* Vidro nos controles flutuantes: camada da interface, não do conteúdo. */
+:root {
+  --fz-glass-control: rgb(18 28 48 / .78);
+  --fz-glass-nav: rgb(15 23 40 / .88);
+  --fz-glass-edge: rgb(173 193 255 / .30);
+  --fz-glass-sheen: rgb(186 205 255 / .20);
+  --fz-glass-shadow: rgb(1 5 18 / .34);
+  --fz-glass-ink: #f4f7ff;
+}
+:root.theme-light {
+  --fz-glass-control: rgb(251 253 255 / .86);
+  --fz-glass-nav: rgb(248 251 255 / .94);
+  --fz-glass-edge: rgb(90 118 182 / .35);
+  --fz-glass-sheen: rgb(255 255 255 / .98);
+  --fz-glass-shadow: rgb(30 53 97 / .15);
+  --fz-glass-ink: #19263c;
+}
+:root.theme-amoled {
+  --fz-glass-control: rgb(10 10 14 / .86);
+  --fz-glass-nav: rgb(7 7 10 / .94);
+  --fz-glass-edge: rgb(166 182 236 / .27);
+  --fz-glass-sheen: rgb(165 178 233 / .13);
+  --fz-glass-shadow: rgb(0 0 0 / .55);
+  --fz-glass-ink: #f6f6f8;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.fab-ia, #mobileMenuBtn, .fz-bottom-nav) {
+    background: var(--fz-glass-surface, var(--fz-glass-control)) !important;
+    border-color: var(--fz-glass-edge) !important;
+    -webkit-backdrop-filter: blur(var(--fz-glass-blur, 16px)) saturate(135%) !important;
+    backdrop-filter: blur(var(--fz-glass-blur, 16px)) saturate(135%) !important;
+    box-shadow: inset 0 1px 0 var(--fz-glass-sheen), 0 7px 20px var(--fz-glass-shadow) !important;
+  }
+  :is(.fab-ia, #mobileMenuBtn) {
+    color: var(--fz-glass-ink) !important;
+  }
+  .fab-ia {
+    --fz-glass-blur: 20px;
+    background-image: radial-gradient(ellipse at 23% 0%, var(--fz-glass-sheen), transparent 68%) !important;
+  }
+  .fab-ia svg { color: var(--fz-primary); }
+  .fz-bottom-nav {
+    --fz-glass-surface: var(--fz-glass-nav);
+    --fz-glass-blur: 18px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: inset 0 1px 0 var(--fz-glass-sheen), 0 -5px 20px var(--fz-glass-shadow) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :is(.fab-ia, #mobileMenuBtn, .fz-bottom-nav) {
+    background: var(--fz-card) !important;
+    border-color: var(--fz-border) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
