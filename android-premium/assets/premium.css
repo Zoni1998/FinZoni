@@ -1,0 +1,58 @@
+:root { --ap-bg:#0b101b; --ap-panel:#141e30; --ap-ink:#f4f7ff; --ap-sub:#b9c7e1; --ap-accent:#a3beff; }
+:root.theme-amoled { --ap-bg:#000; --ap-panel:#0c0e14; }
+:root.theme-light { --ap-bg:#f4f6fb; --ap-panel:#fff; --ap-ink:#10182b; --ap-sub:#495771; --ap-accent:#1545c7; }
+body #fzBanking, .fz-native-actions #btnExport, .fz-native-actions #btnImport,
+.fz-mobile-brand { display:none!important }
+body #authOverlay .auth-reference-brand {
+  background: repeating-radial-gradient(ellipse 56% 150% at 113% 137%,transparent 0 6px,#ffffff24 6.5px 7px),
+    linear-gradient(120deg,#061430,#0c2f89 65%,#3862da);
+  border-radius:22px; padding:24px 12px!important; margin-bottom:22px!important;
+}
+body #authOverlay .auth-reference-wordmark, body #authOverlay .auth-reference-wordmark span,
+body #authOverlay .auth-reference-subtitle { color:white!important; -webkit-text-fill-color:white!important }
+body #authOverlay .auth-reference-subtitle {letter-spacing:.15em!important;font-size:10px!important}
+body #authOverlay .auth-input, body #authOverlay .auth-primary-button {min-height:50px;border-radius:15px!important}
+body #fzFileSheet {
+  box-sizing:border-box; width:min(100%,480px); margin:auto auto 0; background:var(--ap-panel);
+  color:var(--ap-ink); border:0; border-radius:28px 28px 0 0; padding:24px 20px 16px;
+  max-height:92dvh; overflow:auto;
+}
+#fzFileSheet::backdrop {background:#020718a8}
+#fzFileSheet h2 {font-size:24px;letter-spacing:-.04em;margin:0 4px 16px}
+#fzFileSheet button {
+  display:block;width:100%;padding:15px 16px;margin:6px 0;background:var(--ap-bg);
+  color:inherit;font:inherit;font-weight:600;font-size:16px;text-align:left;border:0;border-radius:16px
+}
+#fzFileSheet button:active {opacity:.78}
+#fzFileSheet small {display:block;font-size:13px;line-height:1.45;color:var(--ap-sub);font-weight:400;margin-top:4px}
+#fzFileSheet button:last-child {background:none;color:var(--ap-accent);text-align:center}
+@media(max-width:768px) {
+  html body #appContainer .main-header { background:var(--ap-bg)!important;border:none!important;box-shadow:none!important;border-radius:0!important }
+  html body #appContainer .fz-native-actions {width:100%!important;gap:6px!important;justify-content:flex-end!important}
+  html body #appContainer .fz-mobile-brand {display:block!important;margin-right:auto;color:var(--ap-ink);font-size:20px;letter-spacing:-.055em}
+  html body #appContainer .fz-native-actions .btn {border:none!important;background:var(--ap-panel)!important;border-radius:50%!important;width:44px!important;height:44px!important}
+  html body #dashSaldoBancoCard {
+    background:radial-gradient(ellipse at 112% 0%,#3665df 0%,transparent 62%),linear-gradient(140deg,#06132e,#0b2870)!important;
+    border-radius:25px!important;padding:20px!important;font-variant-numeric:tabular-nums;
+  }
+  html body #dashSaldoBancoCard button:not(.btn-icon):not([aria-label]) {border-radius:14px!important}
+  html body .fz-home-actions button {border-radius:18px!important}
+  html body .fz-plan-entry {border-radius:18px!important}
+  html body .fz-bottom-nav {
+    left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;
+    border-radius:26px!important;border:1px solid #869dc847!important;
+    background:color-mix(in srgb,var(--ap-panel) 84%,transparent)!important;
+    backdrop-filter:blur(22px) saturate(160%)!important;box-shadow:0 5px 26px #0002,inset 0 1px #ffffff16!important
+  }
+  html body .fz-bottom-nav::before {border-radius:19px!important}
+  html body #appContainer .page-content {padding-bottom:112px!important}
+  body:has(input:focus,textarea:focus) .fz-bottom-nav {visibility:hidden!important}
+}
+@media(max-width:359px) {
+  html body #appContainer .fz-mobile-brand {font-size:17px}
+  html body .fz-bottom-item {font-size:10px!important}
+  html body #dashSaldoBancoCard {padding:15px!important}
+}
+@media(prefers-reduced-transparency:reduce) {
+  html body .fz-bottom-nav {background:var(--ap-panel)!important;backdrop-filter:none!important}
+}

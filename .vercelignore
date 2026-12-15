@@ -1,2 +1,4 @@
 # Test fixtures are not part of the public site.
 /tests/
+
+/android-premium/

@@ -1,0 +1,9 @@
+<resources>
+    <style name="FinZoni" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0b101b</item>
+        <item name="android:statusBarColor">#0b101b</item>
+        <item name="android:navigationBarColor">#0b101b</item>
+        <item name="android:colorAccent">#9eb7ff</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
