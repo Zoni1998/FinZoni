@@ -4219,7 +4219,12 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
       const catVars = this.dm.data.categoriasVariaveis || [];
       catVars.forEach(cat => {
         const spent = (mes.gastosVariaveis || []).filter(g => g.categoriaId === cat.id).reduce((sum, g) => sum + g.valor, 0);
-        const percent = Math.min(100, (spent / cat.orcamento) * 100);
+        const limit = Number(cat.orcamento);
+        const hasLimit = Number.isFinite(limit) && limit > 0;
+        const percent = hasLimit ? Math.max(0, Math.min(100, (spent / limit) * 100)) : 0;
+        const budgetText = hasLimit
+          ? `${formatCurrency(spent)} / ${formatCurrency(limit)}`
+          : `${formatCurrency(spent)} · Sem limite definido`;
         let color = 'var(--green)';
         if (percent >= 90) color = 'var(--red)';
         else if (percent >= 70) color = 'var(--amber)';
@@ -4228,13 +4233,17 @@ Devolva JSON: {"resultados": [ {"id": "id_da_despesa", "categoriaId": "id_da_cat
           <div style="margin-bottom: 16px;">
             <div class="flex justify-between items-center mb-1">
               <span style="font-size:0.85rem;font-weight:600;">${escapeHTML(cat.nome)}</span>
-              <span style="font-size:0.8rem;color:var(--text-secondary);">${formatCurrency(spent)} / ${formatCurrency(cat.orcamento)}</span>
+              <span style="font-size:0.8rem;color:var(--text-secondary);text-align:right;">${budgetText}</span>
             </div>
-            <div class="progress-bar-container" style="height:6px;">
-              <div class="progress-bar" style="height:6px;">
-                <div class="progress-fill" style="width:${percent}%; background:${color}; border-radius:3px;"></div>
+            ${hasLimit ? `
+              <div class="progress-bar-container" style="height:6px;" role="progressbar"
+                aria-label="Uso do limite: ${escapeHTML(cat.nome)}" aria-valuemin="0" aria-valuemax="100"
+                aria-valuenow="${Math.round(percent)}" aria-valuetext="${budgetText}">
+                <div class="progress-bar" style="height:6px;">
+                  <div class="progress-fill" style="width:${percent}%; background:${color}; border-radius:3px;"></div>
+                </div>
               </div>
-            </div>
+            ` : ''}
           </div>
         `;
       });
