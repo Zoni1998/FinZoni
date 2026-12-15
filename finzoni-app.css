@@ -1383,3 +1383,193 @@ body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
     }
   }
 }
+
+/* Chat Zoni: interface sóbria, com controles compactos e área de conversa legível. */
+#modalIA {
+  --zoni-surface: #0d1525;
+  --zoni-header-surface: #111b2d;
+  --zoni-field: #152137;
+  --zoni-user-bg: #1d2e53;
+  --zoni-user-ink: #f4f7ff;
+  --zoni-action: #a5b6ff;
+  --zoni-action-ink: #0b1532;
+  --zoni-mark-accent: #70d8cf;
+}
+.theme-light #modalIA {
+  --zoni-surface: #fff;
+  --zoni-header-surface: #f7f9fd;
+  --zoni-field: #f0f3fa;
+  --zoni-user-bg: #e9eeff;
+  --zoni-user-ink: #233466;
+  --zoni-action: #3d55bd;
+  --zoni-action-ink: #fff;
+  --zoni-mark-accent: #087e76;
+}
+.theme-amoled #modalIA {
+  --zoni-surface: #000;
+  --zoni-header-surface: #080809;
+  --zoni-field: #111114;
+  --zoni-user-bg: #181d31;
+  --zoni-user-ink: #f4f7ff;
+}
+#modalIA .zoni-modal {
+  background: var(--zoni-surface) !important;
+  border-color: var(--fz-border) !important;
+  border-radius: 20px !important;
+}
+#modalIA :is(.zoni-header,.zoni-composer-area) {
+  background: var(--zoni-header-surface) !important;
+  border-color: var(--fz-border) !important;
+}
+#modalIA .zoni-avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--fz-primary);
+  background: var(--fz-primary-soft);
+  border: 1px solid var(--fz-border);
+  box-shadow: none;
+}
+#modalIA .zoni-mark-point { color: var(--zoni-mark-accent); }
+#modalIA .zoni-identity { gap: 10px; min-width: 0; }
+#modalIA .zoni-title { font-size: 1.02rem; font-weight: 720; letter-spacing: -.025em; }
+#modalIA .zoni-context-label { color: var(--fz-muted); margin-top: 2px; }
+#modalIA :is(.zoni-persona-select,.zoni-header-button) {
+  background: var(--zoni-field) !important;
+  color: var(--fz-text) !important;
+  border-color: var(--fz-border) !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+#modalIA :is(.zoni-persona-select,.zoni-header-button,.zoni-tool-button,.zoni-send-button,.zoni-suggestions button):focus-visible {
+  outline: 2px solid var(--fz-primary);
+  outline-offset: 2px;
+}
+#modalIA .zoni-chat-history {
+  overflow-x: hidden;
+  padding: 20px clamp(14px,4vw,32px) 16px;
+  gap: 12px;
+  background: var(--zoni-surface);
+}
+#modalIA .zoni-message-row { min-width: 0; }
+#modalIA .zoni-message-bubble {
+  min-width: 0;
+  max-width: min(90%, 62ch);
+  padding: 10px 13px;
+  font-size: .94rem;
+  line-height: 1.58;
+}
+#modalIA .zoni-message-row.is-assistant .zoni-message-bubble {
+  background: transparent !important;
+  border: 0;
+  border-inline-start: 2px solid var(--fz-border);
+  border-radius: 0;
+  box-shadow: none !important;
+  padding-inline-start: 12px;
+}
+#modalIA .zoni-message-row.is-user .zoni-message-bubble {
+  border: none;
+  border-radius: 15px 15px 4px 15px;
+  background: var(--zoni-user-bg) !important;
+  color: var(--zoni-user-ink);
+  box-shadow: none !important;
+}
+#modalIA .zoni-suggestions {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 1px 0 0;
+  padding: 0;
+  gap: 7px;
+}
+#modalIA .zoni-suggestions-title {
+  flex: 1 0 100%;
+  margin-bottom: 2px;
+  color: var(--fz-muted);
+  font-size: .73rem;
+  font-weight: 650;
+}
+#modalIA .zoni-suggestions button {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  border-color: var(--fz-border) !important;
+  background: var(--zoni-field) !important;
+  color: var(--fz-text) !important;
+}
+#modalIA .zoni-suggestions button:hover { border-color: var(--fz-primary) !important; }
+#modalIA .zoni-composer {
+  grid-template-columns: 44px 44px minmax(0,1fr) 44px;
+  gap: 3px;
+  align-items: end;
+  padding: 4px;
+  border: 1px solid var(--fz-border);
+  border-radius: 16px;
+  background: var(--zoni-field);
+}
+#modalIA .zoni-composer:focus-within { border-color: var(--fz-primary); }
+#modalIA .zoni-tool-button, #modalIA .zoni-send-button { width: 44px; height: 44px; border-radius: 11px; }
+#modalIA .zoni-tool-button:not(.is-recording) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--fz-muted) !important;
+  box-shadow: none !important;
+}
+#modalIA .zoni-tool-button:not(.is-recording):hover { background: var(--fz-primary-soft) !important; color: var(--fz-text) !important; }
+#modalIA .zoni-input-shell {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  min-height: 44px;
+}
+#modalIA .zoni-chat-input { padding-inline: 6px; min-height: 42px; font-size: 16px; }
+#modalIA .zoni-chat-input::placeholder { color: var(--fz-muted); }
+#modalIA .zoni-send-button {
+  color: var(--zoni-action-ink) !important;
+  background: var(--zoni-action) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-width:768px), (pointer:coarse) {
+  #modalIA > .zoni-modal { border-radius: 0 !important; }
+  #modalIA .zoni-header {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 44px 44px;
+    gap: 5px 6px;
+    align-items: center;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    padding-bottom: 10px;
+  }
+  #modalIA .zoni-header-actions { display: contents; }
+  #modalIA .zoni-identity { grid-area: 1 / 1; }
+  #modalIA .zoni-clear-button { grid-area: 1 / 2; }
+  #modalIA .zoni-close-button { grid-area: 1 / 3; }
+  #modalIA .zoni-header-button { width: 44px; height: 44px; }
+  #modalIA .zoni-persona-select {
+    grid-area: 2 / 1 / auto / -1;
+    width: min(100%, 225px);
+    height: 36px;
+  }
+  #modalIA.zoni-short-viewport .zoni-header {
+    grid-template-columns: minmax(0,1fr) minmax(85px,110px) 44px 44px;
+  }
+  #modalIA.zoni-short-viewport .zoni-header-actions { display: contents; }
+  #modalIA.zoni-short-viewport .zoni-persona-select {
+    grid-area: 1 / 2;
+    max-width: none;
+    padding-inline: 6px;
+  }
+  #modalIA.zoni-short-viewport .zoni-clear-button { grid-area: 1 / 3; }
+  #modalIA.zoni-short-viewport .zoni-close-button { grid-area: 1 / 4; }
+  #modalIA.zoni-short-viewport .zoni-title { font-size: .89rem; }
+}
+@media (max-width:768px), (pointer:coarse) {
+  #modalIA .zoni-suggestions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #modalIA .zoni-suggestions-title { grid-column: 1 / -1; }
+}
