@@ -505,7 +505,7 @@ body {
   #tab-dashboard .fz-advanced > summary { padding: 18px 17px; }
   .fz-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0,1fr));
+    grid-template-columns: repeat(6, minmax(0,1fr));
     position: fixed;
     bottom: 0;
     left: 0;
@@ -536,7 +536,8 @@ body {
   body[data-active-tab="despesas"] .fz-bottom-item[data-fz-tab="despesas"],
   body[data-active-tab="receitas"] .fz-bottom-item[data-fz-tab="receitas"],
   body[data-active-tab="investimentos"] .fz-bottom-item[data-fz-tab="investimentos"],
-  body[data-active-tab="cartoes"] .fz-bottom-item[data-fz-tab="cartoes"] {
+  body[data-active-tab="cartoes"] .fz-bottom-item[data-fz-tab="cartoes"],
+  body[data-active-tab="movimentacoes"] .fz-bottom-item[data-fz-tab="movimentacoes"] {
     color: var(--fz-primary);
     background: var(--fz-primary-soft);
   }
