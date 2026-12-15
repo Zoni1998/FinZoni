@@ -108,6 +108,23 @@
     });
     return {rows:merge([],grouped(normalized)),invalid};
   }
+  // ISO dates are grouped independently of the viewer's local timezone.
+  const dayFormatter = new Intl.DateTimeFormat('pt-BR',{
+    day:'numeric',month:'long',year:'numeric',timeZone:'UTC'
+  });
+  function dayLabel(value) {
+    const iso=dateISO(value);
+    return iso ? dayFormatter.format(new Date(iso+'T00:00:00Z')) : 'Sem data';
+  }
+  function groupByDay(rows) {
+    const groups=new Map();
+    for(const row of rows) {
+      const date=row.date || '';
+      if(!groups.has(date))groups.set(date,[]);
+      groups.get(date).push(row);
+    }
+    return [...groups].sort(([a],[b])=>b.localeCompare(a)).map(([date,rows])=>({date,rows}));
+  }
   function mount() {
     const el=id=>document.getElementById(id);
     if(!el('fzStatement'))return;
@@ -119,20 +136,45 @@
     function draw(){
       const q=norm(el('fzStmtSearch').value), from=el('fzStmtStart').value, to=el('fzStmtEnd').value, k=select.value;
       const all=dataRows(), set=all.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!k||r.kind===k)&&(!q||norm(r.label+' '+r.account+' '+r.category).includes(q)));
-      const t=totals(set);el('fzStmtSummary').textContent= 'Receitas classificadas: '+format(t.income)+' · Despesas classificadas: '+format(t.expense)+' · A conferir: '+t.review;
+      const t=totals(set);
+      el('fzStmtIncome').textContent=format(t.income);
+      el('fzStmtExpense').textContent=format(t.expense);
+      el('fzStmtReview').textContent=t.review.toLocaleString('pt-BR');
       el('fzStmtCount').textContent=set.length+' de '+all.length+' movimentações';
-      body.replaceChildren();
-      if(!set.length){const p=document.createElement('p'); p.className='fz-stmt-muted';p.textContent=all.length?'Nenhuma movimentação com esses filtros.':'Nenhuma movimentação importada ainda.';body.append(p);}
-      for(const row of set.slice(0,limit)){
-        const part=document.createElement('article'); part.className='fz-stmt-row';
-        const entry=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'), value=document.createElement('span');
-        title.textContent=row.label;
-        meta.textContent=[formatDate(row.date),row.account||'Conta não identificada',kinds[row.kind]||kinds.review,row.copies>1?row.copies+' registros iguais':null].filter(Boolean).join(' · ');
-        entry.append(title,meta);
-        if(row.note){const note=document.createElement('small');note.textContent=row.note;entry.append(note);}
-        value.textContent=format(row.cents);value.className='fz-stmt-value';
-        part.append(entry,value);body.append(part);
+      const fragment=document.createDocumentFragment();
+      if(!set.length){
+        const p=document.createElement('p');
+        p.className='fz-stmt-muted fz-stmt-empty';
+        p.textContent=all.length?'Nenhuma movimentação com esses filtros.':'Nenhuma movimentação importada ainda.';
+        fragment.append(p);
       }
+      for(const [i,group] of groupByDay(set.slice(0,limit)).entries()){
+        const section=document.createElement('section'), heading=document.createElement('h3'), day=document.createElement('time'), rows=document.createElement('ul');
+        section.className='fz-stmt-day';
+        heading.id='fz-stmt-day-'+i;
+        heading.className='fz-stmt-day-title';
+        section.setAttribute('aria-labelledby',heading.id);
+        day.dateTime=group.date;
+        day.textContent=dayLabel(group.date);
+        heading.append(day);
+        rows.className='fz-stmt-day-rows';
+        for(const row of group.rows){
+          const part=document.createElement('li'); part.className='fz-stmt-row';
+          const entry=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),value=document.createElement('span');
+          entry.className='fz-stmt-entry';
+          title.textContent=row.label;
+          meta.textContent=[row.account||'Conta não identificada',kinds[row.kind]||kinds.review,row.copies>1?row.copies+' registros iguais':null].filter(Boolean).join(' · ');
+          entry.append(title,meta);
+          if(row.note){const note=document.createElement('small');note.textContent=row.note;entry.append(note);}
+          const formatted=format(row.cents);
+          value.textContent=row.cents>0&&!formatted.includes('*') ? '+'+formatted : formatted;
+          value.className='fz-stmt-value';
+          if(row.kind==='income'||row.kind==='expense')value.classList.add('fz-stmt-is-'+row.kind);
+          part.append(entry,value);rows.append(part);
+        }
+        section.append(heading,rows);fragment.append(section);
+      }
+      body.replaceChildren(fragment);
       el('fzStmtMore').hidden=limit>=set.length;
     }
     for(const id of ['fzStmtSearch','fzStmtStart','fzStmtEnd','fzStmtKind'])el(id).addEventListener('input',()=>{limit=60;draw();});
@@ -173,5 +215,5 @@
     });
     draw();
   }
-  return {normalize,grouped,merge,totals,preview,mount};
+  return {normalize,grouped,merge,totals,preview,groupByDay,dayLabel,mount};
 });

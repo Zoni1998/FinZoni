@@ -12,7 +12,7 @@
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data: https://cdnjs.cloudflare.com; connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://jbzypqaimerrptxhovzq.supabase.co https://kqjdslnysmhhwccukbuz.supabase.co https://api.bcb.gov.br https://economia.awesomeapi.com.br; img-src 'self' data: blob:;">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=361">
-  <link rel="stylesheet" href="finzoni-app.css?v=6">
+  <link rel="stylesheet" href="finzoni-app.css?v=7">
   <!-- DOMPurify for XSS mitigation -->
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
   <!-- Chart.js -->
@@ -262,8 +262,8 @@
           <section class="fz-home-heading" aria-label="Visão financeira do mês">
             <div>
               <div class="fz-eyebrow"><span class="fz-presence-dot"></span> FINZONI / MINHAS FINANÇAS</div>
-              <h2>Seu dinheiro, com clareza.</h2>
-              <p>Saldo, lançamentos e contas — tudo no lugar certo.</p>
+              <h2>Visão geral</h2>
+              <p>Saldo anotado, próximas contas e movimentações.</p>
             </div>
             <button class="fz-heading-history" type="button" onclick="document.getElementById('nav-despesas')?.click()" aria-label="Ver minhas despesas">
               Ver despesas <span aria-hidden="true">↗</span>
@@ -301,6 +301,25 @@
               <button class="fz-home-secondary" type="button" onclick="document.getElementById('nav-movimentacoes').click()">Ver extrato</button>
             </nav>
 
+            <div class="fz-main-sections fz-home-priority">
+              <section class="fz-bills-card" aria-labelledby="fzBillsTitle">
+                <div class="fz-section-head">
+                  <div><h3 id="fzBillsTitle">Próximas contas</h3></div>
+                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas').click()">Ver contas <span aria-hidden="true">↗</span></button>
+                </div>
+                <div id="fzBillsList" class="fz-bills-list"><p class="fz-empty">Carregando contas...</p></div>
+                <div class="fz-bill-links"><span>Fonte: registros do FinZoni</span><button class="fz-link" type="button" onclick="document.getElementById('nav-cartoes').click()">Ver faturas ↗</button></div>
+              </section>
+              <section class="fz-feed-card" aria-labelledby="fzTransactionsTitle">
+                <div class="fz-section-head">
+                  <div><h3 id="fzTransactionsTitle">Últimos lançamentos</h3></div>
+                  <button class="fz-link" type="button" onclick="document.getElementById('nav-movimentacoes').click()">Ver extrato ↗</button>
+                </div>
+                <div id="fzTransactionsList" class="fz-activity-list"><p class="fz-empty">Carregando lançamentos...</p></div>
+                <div class="fz-card-footnote">Movimentações cadastradas no FinZoni, não extrato bancário.</div>
+              </section>
+            </div>
+
             <section class="fz-month-summary" aria-label="Resumo mensal">
               <div class="fz-section-head"><div><span class="fz-section-kicker">ACOMPANHAMENTO</span><h3>Resumo do mês</h3></div><span class="fz-section-caption">Valores registrados</span></div>
               <div class="fz-stats-grid">
@@ -322,28 +341,12 @@
               </div>
             </section>
 
-            <div class="fz-main-sections">
+            <div class="fz-main-sections fz-home-secondary-sections">
               <section class="fz-income-card" aria-labelledby="fzIncomeTitle">
                 <div class="fz-section-head"><div><span class="fz-section-kicker">RECEBIDO × PREVISTO</span><h3 id="fzIncomeTitle">Entradas do mês</h3></div>
                   <button class="fz-link" type="button" onclick="document.getElementById('nav-receitas').click()">Ver entradas <span aria-hidden="true">↗</span></button></div>
                 <div id="fzIncomeList" class="fz-bills-list"></div>
                 <p class="fz-card-footnote">Recebido = entradas registradas, não extrato. Produção, previsão e benefícios não são somados ao saldo Itaú.</p>
-              </section>
-              <section class="fz-bills-card" aria-labelledby="fzBillsTitle">
-                <div class="fz-section-head">
-                  <div><span class="fz-section-kicker">PENDÊNCIAS PRIMEIRO</span><h3 id="fzBillsTitle">Próximas contas</h3></div>
-                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas').click()">Ver contas <span aria-hidden="true">↗</span></button>
-                </div>
-                <div id="fzBillsList" class="fz-bills-list"><p class="fz-empty">Carregando contas...</p></div>
-                <div class="fz-bill-links"><span>Fonte: registros do FinZoni</span><button class="fz-link" type="button" onclick="document.getElementById('nav-cartoes').click()">Ver faturas ↗</button></div>
-              </section>
-              <section class="fz-feed-card" aria-labelledby="fzTransactionsTitle">
-                <div class="fz-section-head">
-                  <div><span class="fz-section-kicker">SEU DIA A DIA</span><h3 id="fzTransactionsTitle">Últimos lançamentos</h3></div>
-                  <button class="fz-link" type="button" onclick="document.getElementById('nav-despesas').click()">Ver gastos ↗</button>
-                </div>
-                <div id="fzTransactionsList" class="fz-activity-list"><p class="fz-empty">Carregando lançamentos...</p></div>
-                <div class="fz-card-footnote">Movimentações cadastradas no FinZoni, não extrato bancário.</div>
               </section>
               <section class="fz-reconcile-card" aria-labelledby="fzReconcileTitle">
                 <div class="fz-section-head"><div><span class="fz-section-kicker">CONCILIAÇÃO</span><h3 id="fzReconcileTitle">Conferir</h3></div></div>
@@ -1032,9 +1035,12 @@
 
           <!-- ═══════════ TAB: EXTRATO DE MOVIMENTAÇÕES ═══════════ -->
           <div class="tab-content" id="tab-movimentacoes">
-            <section class="card fz-statement" id="fzStatement" aria-labelledby="fzStmtTitle">
-              <h2 id="fzStmtTitle">Extrato de movimentações</h2>
-              <p class="fz-stmt-muted">Histórico importado do Despezzas. Não altera seu orçamento, saldo anotado, contas fixas nem faturas.</p>
+            <section class="fz-statement" id="fzStatement" aria-labelledby="fzStmtTitle">
+              <header class="fz-stmt-header">
+                <p class="fz-stmt-kicker">DESPEZZAS · HISTÓRICO IMPORTADO</p>
+                <h2 id="fzStmtTitle">Extrato de movimentações</h2>
+                <p class="fz-stmt-muted">Não altera o orçamento nem o saldo anotado do FinZoni.</p>
+              </header>
               <div class="fz-stmt-filters">
                 <label>Buscar<input class="form-input" type="search" id="fzStmtSearch" placeholder="Descrição, conta ou categoria"></label>
                 <label>De<input class="form-input" type="date" id="fzStmtStart"></label>
@@ -1045,7 +1051,11 @@
                   <option value="cardPayment">Pagamentos de fatura</option><option value="matched">Já representado</option><option value="review">A conferir</option>
                 </select></label>
               </div>
-              <p id="fzStmtSummary" class="fz-stmt-total" aria-live="polite"></p>
+              <dl id="fzStmtSummary" class="fz-stmt-total" aria-live="polite">
+                <div><dt>Receitas classificadas</dt><dd id="fzStmtIncome" class="fz-stmt-is-income">—</dd></div>
+                <div><dt>Despesas classificadas</dt><dd id="fzStmtExpense" class="fz-stmt-is-expense">—</dd></div>
+                <div><dt>A conferir</dt><dd id="fzStmtReview">—</dd></div>
+              </dl>
               <p id="fzStmtCount" class="fz-stmt-muted"></p>
               <div id="fzStmtRows" class="fz-stmt-list"></div>
               <button class="btn btn-outline" id="fzStmtMore" type="button" hidden>Ver mais</button>
@@ -1871,7 +1881,7 @@
   <script src="zoni-context.js?v=353"></script>
   <script src="finzoni-home.js?v=1"></script>
   <script src="app.js?v=383"></script>
-  <script src="finzoni-statement.js?v=2"></script>
+  <script src="finzoni-statement.js?v=3"></script>
 </body>
 </html>
 
