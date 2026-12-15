@@ -2167,3 +2167,54 @@ body.zoni-chat-open .fab-ia { visibility: hidden; }
 #tab-diarias .mode-btn.active { background: var(--fz-action); color: white; }
 #tab-receitas .card > .flex:has(> .card-value) { flex-wrap: wrap; gap: 12px; }
 #tab-receitas :is(#totalReceitasMes,#saldoMesReceitas) { overflow-wrap: anywhere; }
+
+/* Notificações e respostas da Zoni */
+body.notifications-open .fab-ia { visibility:hidden; pointer-events:none; }
+#notificationsPanel {
+  top:calc(100% + 8px); color:var(--fz-text); background:var(--fz-card);
+  border:1px solid var(--fz-border); box-shadow:var(--fz-shadow);
+}
+#notificationsPanel .notifications-header { background:var(--fz-card); padding:12px 16px; }
+#notificationsPanel .notifications-close { width:44px; height:44px; flex-basis:44px; }
+#notificationsPanel .notifications-title { font-size:1.07rem; letter-spacing:-.02em; }
+#fzAlertStatus { font-size:.8rem; color:var(--fz-muted); }
+#notificationsBody { max-height:min(500px,calc(100dvh - 205px)); }
+.fz-alert { border-bottom:1px solid var(--fz-border); }
+.fz-alert:last-child { border:0; }
+.fz-alert-open {
+  width:100%; display:grid; gap:5px 10px; grid-template-columns:minmax(0,1fr) 12px;
+  padding:16px 16px 2px; text-align:left; font:inherit; background:none; border:none;
+  color:var(--fz-text); cursor:pointer; overflow-wrap:anywhere;
+}
+.fz-alert-open strong { font-size:.94rem; letter-spacing:-.015em; line-height:1.4; }
+.fz-alert-open span { grid-column:1; color:var(--fz-muted); font-size:.89rem; line-height:1.5; }
+.fz-alert-open::after {
+  content:''; grid-area:1 / 2 / 3; align-self:center; width:7px; height:7px;
+  border-top:1.6px solid var(--fz-muted); border-right:1.6px solid var(--fz-muted); transform:rotate(45deg);
+}
+.fz-alert:not(.is-read) strong::before {
+  content:''; display:inline-block; width:8px; height:8px; margin:0 8px 2px 0;
+  border-radius:50%; background:var(--fz-primary);
+}
+.fz-alert.is-late strong::before { background:var(--fz-negative); }
+.fz-alert.is-read strong { font-weight:500; }
+.fz-alert-actions {
+  display:flex; align-items:center; justify-content:space-between; padding:0 16px 4px;
+  gap:6px; flex-wrap:wrap; color:var(--fz-muted); font-size:.8rem;
+}
+.fz-alert-actions button { min-height:44px; border:0; background:none; color:var(--fz-primary); font:inherit; font-weight:650; cursor:pointer; }
+.fz-alert-actions .fz-dismiss { color:var(--fz-negative); }
+.fz-alert-actions button:hover { text-decoration:underline; }
+#notificationsBody button:focus-visible { outline:2px solid var(--fz-primary); outline-offset:-3px; border-radius:8px; }
+#modalIA .fz-reply-list { list-style:none; padding:0; margin:8px 0; }
+#modalIA .fz-reply-list li {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; border-bottom:1px solid var(--fz-border);
+  font-size:.84rem; color:var(--fz-muted); padding:10px 0; overflow-wrap:anywhere;
+}
+#modalIA .fz-reply-list li > strong { order:-1; width:100%; font-size:.93rem; color:var(--fz-text); }
+#modalIA .fz-reply-list li > span { font-variant-numeric:tabular-nums; }
+@media (max-width:768px) {
+  #notificationsPanel { top:max(12px,env(safe-area-inset-top)); left:12px; right:12px; width:auto; }
+  #notificationsBody { max-height:calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  #modalIA .zoni-message-row.is-assistant .zoni-message-bubble { max-width:100%; overflow-wrap:anywhere; }
+}

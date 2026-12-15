@@ -166,16 +166,19 @@
   }
   function alerts(app) {
     const db = app.dm.data, items = [];
-    function add(next, title, message) {
-      items.push(`<button class="notification-item" type="button" onclick="FZWorkspace.open('${next}')"><span class="notification-text"><span class="notification-kicker">${title}</span>${message}</span></button>`);
+    function add(view, title, message, version) {
+      items.push({view, title, message, id:[view, monthKey(app), version]});
     }
     const plan = root.FZPlan.project(db, {days:7});
     if (plan.low.floor !== null && plan.low.floor < 0)
-      add('fluxo','Atenção ao saldo','A previsão indica saldo negativo em ' + root.FinZoniHome.shortDate(plan.low.date) + '. Confira as contas.');
+      add('fluxo','Atenção ao saldo','A previsão indica saldo negativo em ' + root.FinZoniHome.shortDate(plan.low.date) + '. Confira as contas.',plan.low.date);
     const rows = db.extratoDespezzas?.rows;
     if (Array.isArray(rows)) {
-      const count = root.FZInsights.recurring(rows.filter(r=>typeof r?.date === 'string'),monthKey(app)).length;
-      if (count) add('relatorio','Possíveis assinaturas',count+' cobranças recorrentes para revisar neste mês.');
+      const subscriptions = root.FZInsights.recurring(rows.filter(r=>typeof r?.date === 'string'),monthKey(app));
+      const count = subscriptions.length;
+      if (count) add('relatorio','Possíveis assinaturas',
+        count===1 ? 'Revise uma cobrança recorrente deste mês.' : 'Revise as '+count+' cobranças recorrentes deste mês.',
+        subscriptions.map(r=>r.key || r.label).sort());
     }
     return items;
   }
