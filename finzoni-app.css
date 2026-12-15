@@ -444,7 +444,7 @@ body {
 #tab-dashboard .fz-insight-panel { margin-top: 18px; }
 #tab-dashboard .fz-insight-content { color: var(--fz-muted); font-size: .86rem; line-height: 1.65; }
 #tab-dashboard .fz-insight-timer { display: block; font-size: .7rem; color: var(--fz-subtle); margin-bottom: 12px; }
-.fz-bottom-nav { display: none; }
+.fz-bottom-nav, .fz-theme-mobile-label { display: none; }
 .fab-ia {
   display: grid;
   place-items: center;
@@ -477,7 +477,40 @@ body {
   .main-header { padding: 0 12px 0 62px; margin: 10px 12px 11px; height: 58px; top: 8px; }
   .main-header .header-actions { gap: 7px; }
   .main-header .header-actions .search-bar { display: none; }
-  .main-header .header-actions #mainThemeSelector { display: none; }
+  .main-header .header-actions .fz-theme-control {
+    position: relative;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--fz-border);
+    color: var(--fz-primary);
+    background: var(--fz-primary-soft);
+  }
+  .main-header .header-actions .fz-theme-mobile-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: .76rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .main-header .header-actions .fz-theme-control #mainThemeSelector {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .main-header .header-actions .fz-theme-control:focus-within {
+    outline: 2px solid var(--fz-primary);
+    outline-offset: 2px;
+  }
   .page-content { padding: 16px 15px 105px; }
   .mobile-menu-btn { top: 21px; left: 20px; border-color: var(--fz-border); }
   #tab-dashboard .fz-home-heading { margin: 3px 0 19px; align-items: center; }
