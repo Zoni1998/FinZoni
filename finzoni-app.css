@@ -999,6 +999,14 @@ body {
 .fab-ia:focus-visible { outline: 2px solid var(--fz-primary); outline-offset: 3px; }
 body.zoni-chat-open { overflow: hidden; }
 body.zoni-chat-open .fz-bottom-nav { visibility: hidden; pointer-events: none; }
+
+@media (max-width: 768px) {
+  /* Let the drawer backdrop receive taps instead of the floating controls. */
+  body.sidebar-open :is(.fab-ia, .fz-bottom-nav) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 #modalIA .zoni-chat-history { min-block-size: 0; }
 #modalIA .zoni-composer-area { position: relative; flex: 0 0 auto; }
 #modalIA .zoni-chat-input { font-size: 16px; }
