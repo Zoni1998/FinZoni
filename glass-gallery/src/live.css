@@ -35,3 +35,65 @@
  position:absolute; inset:0; border-radius:13px; background:#5477da; visibility:hidden; pointer-events:none;
 }
 :root.theme-light #sidebarTabList .fz-live-side-anchor { background:#b8c8f4; }
+
+/* Use the kit's clear material and pull, without layering the previous luminous fill over it. */
+.fz-live-slot .auth-primary-button[data-glass-host],
+.fz-live-zoni[data-glass-host] {
+  background:rgb(100 128 213 / .18)!important;
+  border:1px solid rgb(188 207 255 / .54)!important;
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  box-shadow:0 6px 22px rgb(25 48 117 / .19)!important;
+  overflow:visible;
+}
+.fz-live-slot .auth-primary-button[data-glass-ready],
+.fz-live-zoni[data-glass-ready] { background:transparent!important; border-color:transparent!important; }
+.fz-live-slot .auth-primary-button[data-glass-tone=light],
+.fz-live-zoni[data-glass-tone=light] { color:#18203f!important; }
+.fz-live-slot .auth-primary-button[data-glass-tone=dark],
+.fz-live-zoni[data-glass-tone=dark] { color:#f6f9ff!important; }
+.fz-live-optics { position:fixed; pointer-events:none; z-index:-1; isolation:isolate; border-radius:18px; background:#2a3a69; overflow:hidden; }
+:root.theme-light .fz-live-optics { background:#dce6fc; }
+.fz-live-optics b { position:absolute; display:block; width:40%; height:24%; border-radius:999px; background:#6a81cb; left:5%; top:51%; transform:rotate(-12deg); opacity:.24; }
+.fz-live-optics b:nth-child(2) { left:39%; top:32%; background:#a49cfa; }
+.fz-live-optics b:nth-child(3) { left:71%; top:53%; background:#86bff4; opacity:.35; }
+#tab-despesas .fz-live-paid-native { color:#e3fff2; }
+:root.theme-light #tab-despesas .fz-live-paid-native { color:#15533b; }
+/* Only the official tabs draw the indicator when enhanced. The old rail remains the offline/low-motion fallback. */
+.fz-live-tabs-slot:empty { display:none; }
+@media (max-width:768px) {
+ .fz-bottom-nav[data-fz-live-tabs] > :is(.fz-bottom-item,.fz-engine-tab) { display:none!important; }
+ .fz-bottom-nav[data-fz-live-tabs]::before { content:none!important; }
+ .fz-bottom-nav[data-fz-live-tabs] .fz-live-tabs-slot { grid-column:1/-1; min-width:0; width:100%; position:relative; }
+ .fz-live-tabs[data-glass-host] { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:100%; position:relative; gap:2px; padding:0; background:transparent; touch-action:pan-y; }
+ .fz-live-tabs [role=radio] { width:100%; min-width:0; height:51px; padding:0; border-radius:14px; color:#dce7ff; }
+ :root.theme-light .fz-live-tabs [role=radio] { color:#283653; }
+ .fz-live-tabs [aria-checked=true] { color:#f6f8ff; }
+ :root.theme-light .fz-live-tabs [aria-checked=true] { color:#14254e; }
+ .fz-live-tabs .fz-live-tab-fill { border-radius:14px; background:#405995; border:1px solid rgb(169 194 252 / .45); }
+ :root.theme-light .fz-live-tabs .fz-live-tab-fill { background:#cbd9f9; }
+ .fz-live-tab-label { display:grid; justify-items:center; gap:3px; font-size:clamp(.51rem,2.1vw,.65rem); line-height:1.1; white-space:nowrap; }
+}
+/* Neutralise the browser's button fill without enabling a global reset. The rail is one piece. */
+@media (max-width:768px) {
+ .fz-bottom-nav[data-fz-live-tabs] .fz-live-tabs[data-glass-host] { background:rgb(24 39 72 / .22); }
+ :root.theme-light .fz-bottom-nav[data-fz-live-tabs] .fz-live-tabs[data-glass-host] { background:rgb(236 242 255 / .64); }
+ .fz-bottom-nav[data-fz-live-tabs] .fz-live-tabs [role=radio] {
+  appearance:none; background:transparent; border:0; box-shadow:none;
+ }
+}
+#authOverlay .fz-live-slot .auth-primary-button[data-glass-host][data-glass-ready],
+body .fz-live-slot .fz-live-zoni[data-glass-host][data-glass-ready] {
+ background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+}
+#authOverlay .fz-live-slot .auth-primary-button[data-glass-tone=light],
+body .fz-live-slot .fz-live-zoni[data-glass-tone=light] { color:#162241!important; }
+#authOverlay .fz-live-slot .auth-primary-button[data-glass-tone=dark],
+body .fz-live-slot .fz-live-zoni[data-glass-tone=dark] { color:#f7f9ff!important; }
+body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
+#fzLiveZoni[data-glass-host][data-glass-ready] {
+ background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+ backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+#fzLiveZoni[data-glass-tone=light] { color:#162241!important; }
+#fzLiveZoni[data-glass-tone=dark] { color:#f7f9ff!important; }
+#fzLiveZoni[data-glass-tone] svg { color:inherit; }

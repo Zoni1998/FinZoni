@@ -55,7 +55,7 @@
     }
 
     nav.addEventListener('pointerdown', event => {
-      if (!compact.matches || !event.isPrimary || event.button !== 0 || drag) return;
+      if (nav.hasAttribute?.('data-fz-live-tabs') || !compact.matches || !event.isPrimary || event.button !== 0 || drag) return;
       suppressClick = false;
       const rect = buttons[0].getBoundingClientRect();
       const step = buttons[1].getBoundingClientRect().left - rect.left;
