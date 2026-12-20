@@ -1,0 +1,1 @@
+import{r as e}from"./liquid-glass-BfZe4GDd.js";import{n as t}from"./index-CzdoL-xY.js";var n=t(),r=e=>new Promise(t=>setTimeout(t,e));function i(){return(0,n.jsx)(e,{className:`max-w-64`,size:`xl`,pendingLabel:`Confirmando…`,successLabel:`Confirmado`,resetAfter:2600,onConfirm:()=>r(1400),children:`Send`})}export{i as default};
