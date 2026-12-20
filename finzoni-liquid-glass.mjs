@@ -1,5 +1,5 @@
 // Progressive material for existing controls, never a replacement for their DOM or gestures.
-const materials = '.fab-ia,.fz-side-lens,.fz-paid-tag,.fz-engine-tab,.auth-entry .auth-primary-button';
+const materials = '.fz-engine-tab';
 const plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce), (prefers-contrast: more)');
 let dispose, generation = 0;
 async function configure() {
@@ -63,3 +63,8 @@ async function configure() {
 function start(){configure().catch(()=>{/* Existing CSS is the fallback, including if cached assets are unavailable. */});}
 plain.addEventListener('change',start);
 if ('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1600}); else setTimeout(start,0);
+
+// Load the official component island after the native controls are already interactive.
+function enhanceControls(){ if (!plain.matches) import("./finzoni-glass-live/controls.js?v=1").catch(()=>{}); }
+plain.addEventListener("change",enhanceControls);
+if ("requestIdleCallback" in window) requestIdleCallback(enhanceControls,{timeout:1000}); else setTimeout(enhanceControls,0);

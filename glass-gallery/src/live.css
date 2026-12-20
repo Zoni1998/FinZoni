@@ -1,0 +1,37 @@
+@layer theme, finzoni-glass;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(finzoni-glass) source(none);
+@source "./live.tsx";
+@source "./components/liquid-glass";
+@custom-variant dark (&:where(.theme-dark, .theme-amoled, :root:not(.theme-light) *, [data-theme=dark], [data-theme=dark] *));
+/* App CSS remains authoritative. Third-party utility styles are layered and no preflight is loaded. */
+[data-fz-live-replaced] { display:none!important; }
+.fz-live-slot { display:contents; }
+.fz-live-slot .auth-primary-button[data-glass-host] { isolation:isolate; color:#fff; }
+.fz-live-slot .auth-primary-button[data-glass-ready] { background-color:#313f95; }
+.fz-live-zoni[data-glass-host] { isolation:isolate; background-color:var(--fz-card-raised,#252f56); }
+.fz-live-zoni[data-glass-ready] { color:var(--text-primary); }
+.fz-live-switch { display:inline-flex; align-items:center; min-height:44px; }
+.fz-live-switch [role=switch] { background:var(--fz-card-raised,#283049); border:1px solid var(--fz-glass-edge,#7d88ac); }
+.fz-live-switch [role=switch]::before { content:""; position:absolute; width:42%; height:74%; top:13%; left:7%; border-radius:999px; background:#e4eaff; }
+.fz-live-switch [role=switch][aria-checked=true] { background:#4858cc; }
+.fz-live-switch [role=switch][aria-checked=true]::before { left:51%; }
+#tab-despesas .fz-live-paid-slot, #tab-despesas .fz-live-paid {
+ display:inline-flex; position:relative; isolation:isolate; vertical-align:middle;
+ margin-top:3px; border-radius:999px; width:3.5rem; min-height:20px;
+}
+#tab-despesas .fz-live-paid-native { position:relative; width:100%; height:20px; color:transparent; background:#204a3e; }
+:root.theme-light #tab-despesas .fz-live-paid-native { background:#d8f1e5; }
+#tab-despesas .fz-live-paid-copy {
+ position:absolute; inset:0; display:grid; place-items:center; color:#ddfff0;
+ font-size:.69rem; font-weight:680; line-height:1; pointer-events:none;
+}
+:root.theme-light #tab-despesas .fz-live-paid-copy { color:#165845; }
+#sidebarTabList[data-fz-live-sidebar] { touch-action:pan-y!important; }
+#sidebarTabList[data-fz-live-sidebar] > canvas { z-index:0!important; }
+#sidebarTabList[data-fz-live-sidebar] .nav-item { position:relative; z-index:1; }
+#sidebarTabList[data-fz-live-sidebar][data-glass-moving] > .fz-side-lens { opacity:0; }
+#sidebarTabList .fz-live-side-anchor {
+ position:absolute; inset:0; border-radius:13px; background:#5477da; visibility:hidden; pointer-events:none;
+}
+:root.theme-light #sidebarTabList .fz-live-side-anchor { background:#b8c8f4; }
