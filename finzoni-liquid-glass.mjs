@@ -65,6 +65,6 @@ plain.addEventListener('change',start);
 if ('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1600}); else setTimeout(start,0);
 
 // Load the official component island after the native controls are already interactive.
-function enhanceControls(){ if (!plain.matches) import("./finzoni-glass-live/controls.js?v=5").catch(()=>{}); }
+function enhanceControls(){ if (!plain.matches) import("./finzoni-glass-live/controls.js?v=6").catch(()=>{}); }
 plain.addEventListener("change",enhanceControls);
 if ("requestIdleCallback" in window) requestIdleCallback(enhanceControls,{timeout:1000}); else setTimeout(enhanceControls,0);

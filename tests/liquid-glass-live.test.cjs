@@ -10,10 +10,10 @@ test('live Liquid Glass uses self-hosted official components and leaves original
  assert.match(adapter,/const materials = '\.fz-engine-tab'/);
  assert.doesNotMatch(island,/localStorage|sessionStorage|fetch\(|innerHTML|window\.app/);
  for(const p of ['controls.css','controls.js']){
-  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=5'));
+  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=6'));
   assert.ok(fs.statSync('finzoni-glass-live/'+p).size>200);
  }
- assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=5"\)/);
+ assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=6"\)/);
  assert.doesNotMatch(read('glass-gallery/src/live.css'),/preflight\.css/);
 });
 test('official bottom tabs replace the legacy gesture only while the island is mounted',()=>{
@@ -53,4 +53,12 @@ test('notification optics preserve the native panel, alert data boundary and eye
  assert.match(app,/getElementById\('fzPrivacyGlyph'\) \|\| btn/);
  assert.match(app,/panel\.inert = true/);
  assert.match(css,/transition:display 180ms allow-discrete/);
+});
+
+test('floating Zoni is one clear glass control, without a second decorative plate',()=>{
+ const source=read('glass-gallery/src/live.tsx');
+ const a=source.slice(source.indexOf(" if(source.matches('.fab-ia'))return <>"),source.indexOf(' // It is a real native submit'));
+ assert.match(a,/GlassButton id="fzLiveZoni" material="clear"/);
+ assert.doesNotMatch(a,/SafeOptics|pull=\{false\}/);
+ assert.match(source,/<GlassButton type="submit".*<SafeOptics\/>/);
 });

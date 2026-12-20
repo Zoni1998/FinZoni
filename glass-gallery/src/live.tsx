@@ -56,9 +56,9 @@ function LiveControl({source}:{source:HTMLElement}){
   <GlassBadge className="fz-live-paid-native" speed={0.13} tint={0.86}>Pago</GlassBadge><Ready source={source}/>
  </>;
  if(source.matches('.fab-ia'))return <>
-  <GlassButton id="fzLiveZoni" material="clear" tint={0.26} className="fab-ia fz-live-zoni rounded-full" aria-label="Abrir assistente financeiro" title="Abrir assistente financeiro" onClick={()=>source.click()}>
+  <GlassButton id="fzLiveZoni" material="clear" tint={0.3} className="fab-ia fz-live-zoni rounded-full" aria-label="Abrir assistente financeiro" title="Abrir assistente financeiro" onClick={()=>source.click()}>
    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#fz-zoni-glyph"/></svg><span aria-hidden="true">Zoni</span>
-  </GlassButton><SafeOptics/><Ready source={source}/>
+  </GlassButton><Ready source={source}/>
  </>;
  // It is a real native submit rendered by GlassButton. Keep validation, form events, errors and password managers.
  return <><GlassButton type="submit" material="clear" tint={0.32} size="lg" className={source.className+' rounded-xl'}>{source.textContent?.trim()}</GlassButton><SafeOptics/><Ready source={source}/></>;
