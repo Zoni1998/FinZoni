@@ -1,2 +1,5 @@
 # Test fixtures are not part of the public site.
 /tests/
+
+# Gallery build sources are versioned, but the production site serves only the compiled page.
+/glass-gallery/

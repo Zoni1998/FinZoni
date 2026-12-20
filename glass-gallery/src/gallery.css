@@ -1,0 +1,21 @@
+:root { color-scheme:light; } [data-theme="dark"] { color-scheme:dark; }
+body { background:var(--background); color:var(--foreground); }
+.fz-lab { width:min(64rem,100% - 2rem); margin:auto; padding:1.25rem 0 4rem; }
+.fz-lab-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; gap:1rem; }
+.fz-lab-top a,.fz-lab-top button,.fz-lab-picker select { border:1px solid var(--border-strong); border-radius:.8rem; padding:.6rem .85rem; background:var(--muted); color:var(--foreground); min-height:44px; }
+.fz-lab-kicker { color:var(--muted-foreground); font:700 .72rem system-ui; letter-spacing:.12em; }
+.fz-lab h1 { font-weight:740; line-height:1.15; font-size:clamp(2.3rem,7vw,4.8rem); color:var(--foreground); }
+.fz-lab-intro,.fz-lab-demo > p,.fz-lab footer { color:var(--muted-foreground); }
+.fz-lab-picker { display:grid; gap:.4rem; max-width:24rem; margin:1.25rem 0; }
+.fz-lab-picker label { font-size:.8rem; font-weight:700; }
+.fz-lab-demo > h2 { font-size:1.3rem; font-weight:700; }
+.fz-lab-stage { display:grid; place-items:center; min-height:13rem; min-width:0; border:1px solid var(--border); border-radius:1.2rem; background:var(--stage); margin:1rem 0; padding:1px; }
+.fz-lab-stage > * { min-width:0; max-width:100%; }
+.fz-lab-stage [aria-hidden="true"].absolute { pointer-events:none; }
+.fz-lab footer { font-size:.8rem; }
+:focus-visible { outline:2px solid #728cff; outline-offset:2px; }
+/* Decorative grids may be wider than a phone. Clip their own grid area, never the menus. */
+.fz-lab-stage .absolute.grid.-translate-x-1\/2[aria-hidden="true"] {
+  max-width:100%; overflow:clip;
+}
+.fz-lab-demo[data-demo="carousel"] .fz-lab-stage { contain:inline-size; overflow-x:clip; }
