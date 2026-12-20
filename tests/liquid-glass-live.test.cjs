@@ -5,15 +5,15 @@ test('live Liquid Glass uses self-hosted official components and leaves original
  for(const name of ['GlassButton','GlassBadge','GlassTabs','Switch']) assert.match(island, new RegExp('<'+name+'\\b'));
  assert.match(island,/<GlassButton type="submit"/);
  assert.match(island,/className="fab-ia fz-live-zoni/);
- assert.doesNotMatch(island,/sidebarTabList|createPortal/);
+ assert.doesNotMatch(island,/sidebarTabList/);
  assert.match(html,/<main class="main-content" data-glass-skip>/);
  assert.match(adapter,/const materials = '\.fz-engine-tab'/);
  assert.doesNotMatch(island,/localStorage|sessionStorage|fetch\(|innerHTML|window\.app/);
  for(const p of ['controls.css','controls.js']){
-  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=4'));
+  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=5'));
   assert.ok(fs.statSync('finzoni-glass-live/'+p).size>200);
  }
- assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=4"\)/);
+ assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=5"\)/);
  assert.doesNotMatch(read('glass-gallery/src/live.css'),/preflight\.css/);
 });
 test('official bottom tabs replace the legacy gesture only while the island is mounted',()=>{
@@ -42,4 +42,15 @@ test('planning GlassTabs use native pressed state and leave the workspace fallba
  assert.match(island,/buttons\.find\(b=>b\.dataset\.view===next\)\?\.click\(\)/);
  assert.match(css,/#tab-planejar > \.fz-lenses\[data-fz-live-planning\] > button\[data-view\]/);
  assert.match(workspace,/btn\.setAttribute\('aria-pressed', btn\.dataset\.view === view\)/);
+});
+
+test('notification optics preserve the native panel, alert data boundary and eye glyph',()=>{
+ const island=read('glass-gallery/src/live.tsx'),css=read('glass-gallery/src/live.css'),html=read('index.html'),app=read('app.js');
+ assert.match(island,/createPortal\(<GlassLayer material="tinted"/);
+ assert.match(island,/#btnPrivacy,#btnNotifications,#btnExport,#btnImport/);
+ assert.match(html,/id="notificationsPanel" data-glass-skip inert/);
+ assert.match(html,/id="fzPrivacyGlyph"/);
+ assert.match(app,/getElementById\('fzPrivacyGlyph'\) \|\| btn/);
+ assert.match(app,/panel\.inert = true/);
+ assert.match(css,/transition:display 180ms allow-discrete/);
 });

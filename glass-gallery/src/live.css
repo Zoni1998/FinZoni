@@ -112,3 +112,58 @@ body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
 #tab-planejar .fz-live-planning .fz-live-planning-fill { border-radius:11px; background:#344b83; border:1px solid rgb(163 189 250 / .38); }
 :root.theme-light #tab-planejar .fz-live-planning .fz-live-planning-fill { background:#d4e1ff; }
 :root.theme-amoled #tab-planejar .fz-live-planning .fz-live-planning-fill { background:#282f4b; }
+
+/* Native alert controls keep their distinct affordances, labels and focus rings. */
+:is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport) {
+ --fz-notice-button:color-mix(in srgb,var(--fz-card-raised) 78%,var(--fz-primary) 22%);
+}
+#fzPrivacyGlyph { display:inline-flex; pointer-events:none; }
+#notificationsPanel [data-fz-notice-glass] {
+ --fz-notice-button:color-mix(in srgb,var(--fz-card-raised) 88%,var(--fz-primary) 12%);
+}
+:is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport)[data-fz-notice-glass],
+#notificationsPanel [data-fz-notice-glass] {
+ isolation:isolate; position:relative; border-radius:12px; background-color:var(--fz-notice-button);
+}
+#notificationsPanel .fz-alert-open[data-fz-notice-glass] { background-color:transparent; }
+#notificationsPanel .fz-alert-open[data-fz-notice-glass]:is(:hover,:focus-visible) { background-color:var(--fz-notice-button); }
+#notificationsPanel .fz-alert-actions button[data-fz-notice-glass] { padding-inline:.65rem; }
+#notificationsPanel .fz-alert-actions .fz-dismiss[data-fz-notice-glass] { --fz-notice-button:color-mix(in srgb,var(--fz-card-raised) 90%,var(--fz-negative) 10%); }
+#notificationsPanel .notifications-close[data-fz-notice-glass] { background-color:var(--fz-notice-button); }
+#notificationsPanel [data-fz-notice-glass]:focus-visible,
+:is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport)[data-fz-notice-glass]:focus-visible { outline:2px solid var(--fz-primary); outline-offset:2px; }
+#notificationBadge { z-index:1; }
+
+/* Anchored popup motion on the original panel; it never rasterizes private alert content. */
+#notificationsPanel {
+ transform-origin:var(--fz-notice-origin,calc(100% - 48px) top);
+ border-radius:22px;
+}
+#notificationsPanel:not(.is-open) { pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) {
+ @supports (transition-behavior:allow-discrete) {
+  #notificationsPanel {
+   opacity:0; transform:translateY(-9px) scale(.78,.52);
+   transition:display 180ms allow-discrete,opacity 175ms ease-out,transform 180ms cubic-bezier(.4,0,.7,.3);
+  }
+  #notificationsPanel.is-open {
+   opacity:1; transform:translateY(0) scale(1);
+   transition-duration:270ms,200ms,270ms;
+   transition-timing-function:linear,ease-out,cubic-bezier(.2,.85,.28,1.08);
+  }
+  @starting-style { #notificationsPanel.is-open {opacity:0;transform:translateY(-9px) scale(.78,.52);} }
+ }
+ @supports not (transition-behavior:allow-discrete) {
+  #notificationsPanel.is-open { animation:fz-notice-enter .24s cubic-bezier(.2,.85,.28,1.08) both; }
+  @keyframes fz-notice-enter { from {opacity:0;transform:translateY(-9px) scale(.78,.52);} to {opacity:1;transform:translateY(0) scale(1);} }
+ }
+}
+@media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) {
+ #notificationsPanel {
+  background:color-mix(in srgb,var(--fz-card) 90%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(136%);backdrop-filter:blur(24px) saturate(136%);
+ }
+ #notificationsPanel .notifications-header { background:color-mix(in srgb,var(--fz-card-raised) 64%,transparent); }
+}
+/* Zoni already hides while notifications are open; hide its decorative optics too. */
+body.notifications-open > .fz-live-optics { visibility:hidden; }
