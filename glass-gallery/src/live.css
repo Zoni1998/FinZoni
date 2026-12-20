@@ -94,3 +94,21 @@ body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
 #fzLiveZoni[data-glass-tone=light] { color:#162241!important; }
 #fzLiveZoni[data-glass-tone=dark] { color:#f7f9ff!important; }
 #fzLiveZoni[data-glass-tone] svg { color:inherit; }
+
+/* Planejar only: one shared rail, no blanket resets or changes to the mobile bottom tabs. */
+#tab-planejar > .fz-lenses[data-fz-live-planning] > button[data-view] { display:none; }
+#tab-planejar > .fz-lenses[data-fz-live-planning] { padding:3px; border:1px solid var(--fz-border); background:var(--fz-card-raised); }
+.fz-live-planning-slot { width:100%; min-width:0; }
+#tab-planejar .fz-live-planning[data-glass-host] {
+ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:3px; padding:0; background:transparent;
+}
+#tab-planejar .fz-live-planning [role=radio] {
+ appearance:none; min-width:0; min-height:44px; width:100%; padding-inline:4px; border:0;
+ background:none; box-shadow:none; border-radius:11px; color:var(--fz-muted);
+ font-size:clamp(.72rem,3vw,.88rem);
+}
+#tab-planejar .fz-live-planning [role=radio][aria-checked=true] { color:var(--fz-text); }
+#tab-planejar .fz-live-planning [role=radio]:focus-visible { outline:2px solid var(--fz-primary); outline-offset:-2px; }
+#tab-planejar .fz-live-planning .fz-live-planning-fill { border-radius:11px; background:#344b83; border:1px solid rgb(163 189 250 / .38); }
+:root.theme-light #tab-planejar .fz-live-planning .fz-live-planning-fill { background:#d4e1ff; }
+:root.theme-amoled #tab-planejar .fz-live-planning .fz-live-planning-fill { background:#282f4b; }

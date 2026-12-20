@@ -111,9 +111,39 @@ function enableTabs(){
  compact.addEventListener('change',update);update();
  return()=>{compact.removeEventListener('change',update);window.removeEventListener('pointermove',move);root?.unmount();slot.remove();};
 }
+/** The native workspace remains the authority for panel selection, including deep links. */
+function PlanningTabs({nav,buttons}:{nav:HTMLElement,buttons:HTMLButtonElement[]}){
+ const active=useSyncExternalStore(cb=>{
+  const mo=new MutationObserver(cb);mo.observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});return()=>mo.disconnect();
+ },()=>buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.view??buttons[0].dataset.view!);
+ useLayoutEffect(()=>{nav.dataset.fzLivePlanning='';return()=>delete nav.dataset.fzLivePlanning;},[nav]);
+ return <GlassTabs options={buttons.map(b=>({value:b.dataset.view!,label:b.textContent?.trim()}))}
+  value={active} onValueChange={next=>{if(next!==active)buttons.find(b=>b.dataset.view===next)?.click();}}
+  aria-label="Ferramentas de planejamento" size="lg" className="fz-live-planning rounded-[14px]"
+  highlightClassName="fz-live-planning-fill"/>;
+}
+function enablePlanningTabs(){
+ const nav=document.querySelector<HTMLElement>('#tab-planejar > .fz-lenses');
+ if(!nav)return ()=>{};
+ const buttons=[...nav.querySelectorAll<HTMLButtonElement>(':scope > button[data-view]')];
+ if(buttons.length!==3)return ()=>{};
+ const slot=document.createElement('div'); slot.className='fz-live-planning-slot';
+ let root:Root|undefined,visible=false;
+ function mount(){
+  if(root||!visible||buttons.includes(document.activeElement as HTMLButtonElement))return;
+  nav.append(slot);root=createRoot(slot);root.render(<PlanningTabs nav={nav} buttons={buttons}/>);
+ }
+ const io=new IntersectionObserver(([event])=>{visible=event.isIntersecting;mount();});
+ io.observe(nav);
+ nav.addEventListener('focusout',mount);
+ return()=>{io.disconnect();nav.removeEventListener('focusout',mount);const focused=slot.contains(document.activeElement);
+  root?.unmount();slot.remove();
+  if(focused)buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.focus();
+ };
+}
 function enable(){
  if(!getGlassEngine()||!window.IntersectionObserver||!window.ResizeObserver)return ()=>{};
- const stopTabs=enableTabs();
+ const stopTabs=enableTabs(),stopPlanning=enablePlanningTabs();
  const observed=new Set<HTMLElement>();
  const intersection=new IntersectionObserver(events=>{for(const {target,isIntersecting} of events){
   const h=target as HTMLElement;
@@ -131,7 +161,7 @@ function enable(){
 
  scan();
  return ()=>{
-  stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
+  stopPlanning();stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
   for(const h of roots.keys())remove(h);
  };
 }
