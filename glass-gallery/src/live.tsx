@@ -1,10 +1,8 @@
 /** Progressive React islands on existing native controls. No financial data or app state is copied. */
 import {useLayoutEffect,useRef,useSyncExternalStore} from 'react';
-import {createPortal} from 'react-dom';
 import {createRoot, type Root} from 'react-dom/client';
 import {GlassButton} from './components/liquid-glass/glass-button';
 import {GlassBadge} from './components/liquid-glass/glass-badge';
-import {GlassLens} from './components/liquid-glass/glass-lens';
 import {GlassTabs} from './components/liquid-glass/glass-tabs';
 import {Switch} from './components/liquid-glass/controls/Switch';
 import {getGlassEngine} from './components/liquid-glass/engine';
@@ -130,22 +128,11 @@ function enable(){
  const updates=new MutationObserver(queue);updates.observe(document.body,{childList:true,subtree:true});
  const onFocusOut=(e:FocusEvent)=>{const h=e.target;if(h instanceof HTMLElement&&h.matches(SELECTOR)&&!h.closest('.fz-live-slot'))setTimeout(()=>{if(observed.has(h)&&h.getClientRects().length)mount(h);},0);};
  document.addEventListener('focusout',onFocusOut);
- const side=document.getElementById('sidebarTabList');let sideRoot:Root|undefined,sideMark:HTMLElement|undefined,sideObs:MutationObserver|undefined;
- if(side){
-  // Portal gives the real lens its required immediate nav parent, without replacing navigation.
-  sideRoot=createRoot(document.createElement('span'));
-  const sync=()=>{
-   const active=side.querySelector<HTMLElement>('.nav-item.active[data-tab]');
-   if(sideMark?.parentElement!==active){sideMark?.remove();sideMark=undefined;if(active){sideMark=document.createElement('i');sideMark.className='fz-live-side-anchor';sideMark.dataset.glassHighlight='';sideMark.setAttribute('aria-hidden','true');active.append(sideMark);}}
-   sideRoot?.render(createPortal(<GlassLens value={active?.dataset.tab??null} orientation="vertical"/>,side));
-  };
-  side.dataset.fzLiveSidebar='';sideObs=new MutationObserver(sync);sideObs.observe(side,{subtree:true,attributes:true,attributeFilter:['class']});sync();
- }
+
  scan();
  return ()=>{
   stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
   for(const h of roots.keys())remove(h);
-  sideObs?.disconnect();sideRoot?.unmount();sideMark?.remove();if(side)delete side.dataset.fzLiveSidebar;
  };
 }
 let stop=()=>{};
