@@ -55,7 +55,7 @@
 
 
   <!-- Auth Overlay -->
-  <div class="auth-overlay" id="authOverlay">
+  <div class="auth-overlay auth-entry" id="authOverlay">
     <div class="auth-theme-control">
       <label for="authThemeSelector">Tema</label>
       <select class="auth-theme-select" onchange="app.changeTheme(this.value)" id="authThemeSelector">
@@ -70,14 +70,10 @@
         <div class="auth-reference-brand">
           <div class="auth-reference-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#fz-brand-glyph"/></svg></div>
           <div class="auth-reference-wordmark">Fin<span>Zoni</span></div>
-          <div class="auth-reference-subtitle">MINHA GESTÃO FINANCEIRA</div>
         </div>
 
         <div id="authLoginView" class="auth-view">
-          <div class="auth-tabs auth-tabs-reference">
-            <button class="auth-tab active" type="button">Entrar</button>
-            <button class="auth-tab" type="button" onclick="app.showAuthView('register')">Registrar</button>
-          </div>
+          <h1 class="auth-entry-title">Entrar com e-mail</h1>
           <form class="auth-form" onsubmit="event.preventDefault(); app.handleLogin();">
             <div class="form-group">
               <label class="form-label" for="loginEmail">E-mail</label>
@@ -93,36 +89,34 @@
             </div>
             <div class="auth-form-options">
               <label class="form-check auth-remember"><input type="checkbox" id="rememberMe"><span>Lembrar de mim</span></label>
-              <a href="#" onclick="app.showAuthView('reset')">Esqueci a senha?</a>
+              <button type="button" class="auth-entry-link" onclick="app.showAuthView('reset')">Esqueci a senha</button>
             </div>
-            <button type="submit" class="btn btn-primary auth-primary-button btn-premium-glow">Entrar no FinZoni <span aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
+            <button type="submit" class="btn btn-primary auth-primary-button btn-premium-glow">Entrar <span aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
           </form>
-          <div class="auth-security-note"><span class="auth-security-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span><div><strong>Seus dados são protegidos</strong><small>e usados apenas para sua gestão financeira.</small></div></div>
+          <button type="button" class="auth-entry-link auth-entry-secondary" onclick="app.showAuthView('register')">Criar conta</button>
         </div>
 
         <div id="authRegisterView" class="auth-view" style="display:none;">
-          <div class="auth-tabs auth-tabs-reference">
-            <button class="auth-tab" type="button" onclick="app.showAuthView('login')">Entrar</button>
-            <button class="auth-tab active" type="button">Registrar</button>
-          </div>
+          <h1 class="auth-entry-title">Criar conta</h1>
           <form class="auth-form" onsubmit="event.preventDefault(); app.handleRegister();">
             <div class="form-group"><label class="form-label" for="registerEmail">E-mail</label><div class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span><input type="email" id="registerEmail" class="form-input auth-input" required placeholder="seu@email.com" autocomplete="email"></div></div>
             <div class="form-group"><label class="form-label" for="registerPassword">Senha</label><div class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></span><input type="password" id="registerPassword" class="form-input auth-input auth-password-input" required placeholder="Crie uma senha forte" autocomplete="new-password"><button type="button" class="auth-password-toggle" onclick="app.togglePasswordVisibility('registerPassword', this)" aria-label="Mostrar senha"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="fz-eye-slash" d="M3 3l18 18"/></svg></button></div></div>
-            <button type="submit" class="btn btn-success auth-primary-button">Criar minha conta <span aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
+            <button type="submit" class="btn btn-success auth-primary-button">Criar conta <span aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
           </form>
+          <button type="button" class="auth-entry-link auth-entry-secondary" onclick="app.showAuthView('login')">Voltar para entrar</button>
         </div>
 
         <div id="authResetView" class="auth-view" style="display:none;">
-          <div class="auth-mini-heading"><strong>Recuperar senha</strong><span>Digite seu e-mail para receber o link.</span></div>
+          <h1 class="auth-entry-title">Recuperar senha</h1>
           <form class="auth-form" onsubmit="event.preventDefault(); app.handlePasswordReset();">
-            <div class="form-group"><label class="form-label" for="resetEmail">E-mail</label><div class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span><input type="email" id="resetEmail" class="form-input auth-input" required placeholder="seu@email.com"></div></div>
+            <div class="form-group"><label class="form-label" for="resetEmail">E-mail</label><div class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg></span><input type="email" id="resetEmail" class="form-input auth-input" autocomplete="email" required placeholder="seu@email.com"></div></div>
             <button type="submit" class="btn btn-primary auth-primary-button">Enviar link</button>
             <button type="button" class="auth-back-button" onclick="app.showAuthView('login')">← Voltar para o login</button>
           </form>
         </div>
 
         <div id="authUpdateView" class="auth-view" style="display:none;">
-          <div class="auth-mini-heading"><strong>Criar nova senha</strong><span>Escolha uma nova senha para sua conta.</span></div>
+          <h1 class="auth-entry-title">Criar nova senha</h1>
           <form class="auth-form" onsubmit="event.preventDefault(); app.handleUpdatePassword();">
             <div class="form-group"><label class="form-label" for="newPassword">Nova senha</label><div class="auth-input-wrap"><span class="auth-input-icon" aria-hidden="true"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg></span><input type="password" id="newPassword" class="form-input auth-input auth-password-input" required placeholder="Nova senha" autocomplete="new-password"><button type="button" class="auth-password-toggle" onclick="app.togglePasswordVisibility('newPassword', this)" aria-label="Mostrar senha"><svg class="fz-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/><path class="fz-eye-slash" d="M3 3l18 18"/></svg></button></div></div>
             <button type="submit" class="btn btn-success auth-primary-button">Atualizar senha</button>
@@ -1944,8 +1938,8 @@
   <script src="zoni-context.js?v=356"></script>
   <script src="finzoni-home.js?v=2"></script>
   <script src="finzoni-nav-gesture.js?v=1"></script>
-  <link rel="stylesheet" href="finzoni-liquid-glass.css?v=1">
-  <script type="module" src="finzoni-liquid-glass.mjs?v=1"></script>
+  <link rel="stylesheet" href="finzoni-liquid-glass.css?v=2">
+  <script type="module" src="finzoni-liquid-glass.mjs?v=2"></script>
   <script src="finzoni-plan.js?v=1"></script>
   <script src="finzoni-insights.js?v=1"></script>
   <script src="finzoni-experience.js?v=1"></script>
@@ -1954,7 +1948,7 @@
   <script src="finzoni-workspace.js?v=2"></script>
   <script src="finzoni-alerts.js?v=1"></script>
   <script src="finzoni-reply.js?v=1"></script>
-  <script src="app.js?v=393"></script>
+  <script src="app.js?v=394"></script>
   <script src="finzoni-statement.js?v=4"></script>
 </body>
 </html>

@@ -16,3 +16,37 @@
 @media (forced-colors:active),(prefers-reduced-transparency:reduce),(prefers-reduced-motion:reduce),(prefers-contrast:more) {
  .fz-engine-canvas,.fz-engine-tab { display:none !important; }
 }
+
+/* One clear entry point; only the primary action needs the optical layer. */
+.auth-entry .auth-card-reference {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  border-radius:28px; background:var(--bg-secondary);
+}
+.auth-entry .auth-card-reference::before { content:none; }
+.auth-entry .auth-reference-brand { position:relative; isolation:isolate; padding:18px 0 20px; }
+.auth-entry .auth-reference-brand::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:22px;
+  background:radial-gradient(ellipse at 45% 10%,color-mix(in srgb,var(--logo-accent-2) 27%,transparent),transparent 62%),
+    radial-gradient(ellipse at 60% 100%,color-mix(in srgb,var(--logo-accent-1) 19%,transparent),transparent 68%);
+}
+.auth-entry .auth-entry-title { color:var(--text-primary); font-size:1.22rem; text-align:left; margin:0 0 14px; line-height:1.25; }
+.auth-entry .auth-primary-button {
+  position:relative; isolation:isolate; overflow:hidden; color:#fff;
+  background:linear-gradient(135deg,#2241a1,#493892); margin-top:10px;
+}
+.auth-entry .auth-primary-button > .fz-engine-canvas[data-drawn] { opacity:.22; }
+.auth-entry .auth-entry-link {
+  font:inherit; font-size:.85rem; min-height:44px; padding:0 .25rem; color:var(--text-primary);
+  background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+}
+.auth-entry .auth-entry-secondary { display:block; margin:4px auto 0; }
+.auth-entry .auth-remember { min-height:44px; }
+.auth-entry .auth-form-options { flex-wrap:wrap; gap:0 8px; }
+.auth-entry :is(.auth-entry-link,.auth-primary-button):focus-visible { outline:2px solid var(--text-primary); outline-offset:2px; }
+@media(max-width:600px){
+  .auth-entry.auth-overlay { padding:62px 12px max(12px,env(safe-area-inset-bottom)) !important; }
+  .auth-entry .auth-shell-centered { min-height:calc(100dvh - 76px) !important; align-items:end; }
+  .auth-entry .auth-card-reference { padding:16px !important; }
+  .auth-entry .auth-reference-brand { padding:10px 0; }
+  .auth-entry .auth-reference-logo { width:48px !important; height:48px !important; }
+}

@@ -820,7 +820,7 @@ constructor() {
   changeTheme(theme) {
     localStorage.setItem('findash_theme', theme);
     this.applyTheme(theme);
-    this.renderAll();
+    if (this.dm?.data?.meses?.[this.currentMonth]) this.renderAll();
   }
 
   getChartColors() {

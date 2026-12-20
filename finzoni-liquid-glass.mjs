@@ -1,5 +1,5 @@
 // Progressive material for existing controls, never a replacement for their DOM or gestures.
-const materials = '.fab-ia,.fz-side-lens,.fz-paid-tag,.fz-engine-tab';
+const materials = '.fab-ia,.fz-side-lens,.fz-paid-tag,.fz-engine-tab,.auth-entry .auth-primary-button';
 const plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce), (prefers-contrast: more)');
 let dispose, generation = 0;
 async function configure() {
