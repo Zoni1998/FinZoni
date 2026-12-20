@@ -222,7 +222,7 @@
             <input type="text" id="globalSearchInput" aria-label="Pesquisar lançamentos" placeholder="Pesquisar..." onkeyup="app.handleGlobalSearch()" autocomplete="off" name="global-search" data-lpignore="true">
           </div>
           <button class="btn btn-ghost btn-icon" id="btnPrivacy" title="Modo Privacidade" onclick="app.togglePrivacy()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="fzPrivacyGlyph" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
           </button>
           <button class="btn btn-ghost btn-icon" id="btnNotifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notificationsPanel" title="Notificações" style="position: relative;" onclick="app.toggleNotifications()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
@@ -240,7 +240,7 @@
         </div>
         
         <!-- Painel de Notificações -->
-        <div class="notifications-panel" id="notificationsPanel" style="display: none;" role="dialog" aria-label="Notificações">
+        <div class="notifications-panel" id="notificationsPanel" data-glass-skip inert style="display: none;" role="dialog" aria-label="Notificações">
           <div class="notifications-header">
             <div>
               <div class="notifications-title">Notificações</div>
@@ -1944,8 +1944,8 @@
   <script src="finzoni-home.js?v=2"></script>
   <script src="finzoni-nav-gesture.js?v=2"></script>
   <link rel="stylesheet" href="finzoni-liquid-glass.css?v=2">
-  <script type="module" src="finzoni-liquid-glass.mjs?v=6"></script>
-  <link rel="stylesheet" href="finzoni-glass-live/controls.css?v=4">
+  <script type="module" src="finzoni-liquid-glass.mjs?v=7"></script>
+  <link rel="stylesheet" href="finzoni-glass-live/controls.css?v=5">
   <script src="finzoni-plan.js?v=1"></script>
   <script src="finzoni-insights.js?v=1"></script>
   <script src="finzoni-experience.js?v=1"></script>
@@ -1954,7 +1954,7 @@
   <script src="finzoni-workspace.js?v=2"></script>
   <script src="finzoni-alerts.js?v=1"></script>
   <script src="finzoni-reply.js?v=1"></script>
-  <script src="app.js?v=394"></script>
+  <script src="app.js?v=395"></script>
   <script src="finzoni-statement.js?v=4"></script>
 </body>
 </html>

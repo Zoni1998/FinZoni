@@ -1,7 +1,9 @@
 /** Progressive React islands on existing native controls. No financial data or app state is copied. */
 import {useLayoutEffect,useRef,useSyncExternalStore} from 'react';
+import {createPortal} from 'react-dom';
 import {createRoot, type Root} from 'react-dom/client';
 import {GlassButton} from './components/liquid-glass/glass-button';
+import {GlassLayer} from './components/liquid-glass/glass-layer';
 import {GlassBadge} from './components/liquid-glass/glass-badge';
 import {GlassTabs} from './components/liquid-glass/glass-tabs';
 import {Switch} from './components/liquid-glass/controls/Switch';
@@ -141,9 +143,48 @@ function enablePlanningTabs(){
   if(focused)buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.focus();
  };
 }
+/** Render official optical layers into the original controls; no reimplemented actions. */
+function enableNoticeGlass(){
+ const panel=document.getElementById('notificationsPanel'),bell=document.getElementById('btnNotifications');
+ if(!panel||!bell)return ()=>{};
+ const selectors='#btnPrivacy,#btnNotifications,#btnExport,#btnImport,#notificationsPanel .notifications-close,#notificationsBody .fz-alert-open,#notificationsBody .fz-alert-actions button';
+ const optics=new Map<HTMLElement,Root>();
+ const rootNode=panel.closest('.main-header')??panel.parentElement;
+ if(!rootNode)return ()=>{};
+ function origin(){
+  if(!panel.classList.contains('is-open'))return;
+  const parent=panel.offsetParent;
+  const parentRect=parent?.getBoundingClientRect();
+  const left=(parentRect?.left??0)+panel.offsetLeft;
+  const top=(parentRect?.top??0)+panel.offsetTop;
+  const bounds=bell.getBoundingClientRect();
+  const x=Math.max(14,Math.min(panel.offsetWidth-14,bounds.left+bounds.width/2-left));
+  const y=Math.max(-48,Math.min(panel.offsetHeight-14,bounds.top+bounds.height/2-top));
+  panel.style.setProperty('--fz-notice-origin',`${x}px ${y}px`);
+ }
+ function scan(){
+  for(const el of rootNode!.querySelectorAll<HTMLElement>(selectors)){
+   if(optics.has(el))continue;
+   const root=createRoot(document.createElement('div'));optics.set(el,root);
+   el.dataset.glassHost='';el.dataset.fzNoticeGlass='';
+   root.render(createPortal(<GlassLayer material="tinted" pull={false} swell={false}/>,el));
+  }
+  for(const [el,root] of optics)if(!el.isConnected){root.unmount();optics.delete(el);}
+ }
+ let frame=0;
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;scan();});};
+ const changes=new MutationObserver(queue);changes.observe(rootNode,{childList:true,subtree:true});
+ const panelState=new MutationObserver(origin);panelState.observe(panel,{attributeFilter:['class']});
+ window.addEventListener('resize',origin,{passive:true});scan();origin();
+ return ()=>{
+  changes.disconnect();panelState.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',origin);
+  for(const [el,root] of optics){root.unmount();delete el.dataset.glassHost;delete el.dataset.fzNoticeGlass;}
+  panel.style.removeProperty('--fz-notice-origin');
+ };
+}
 function enable(){
  if(!getGlassEngine()||!window.IntersectionObserver||!window.ResizeObserver)return ()=>{};
- const stopTabs=enableTabs(),stopPlanning=enablePlanningTabs();
+ const stopTabs=enableTabs(),stopPlanning=enablePlanningTabs(),stopNotices=enableNoticeGlass();
  const observed=new Set<HTMLElement>();
  const intersection=new IntersectionObserver(events=>{for(const {target,isIntersecting} of events){
   const h=target as HTMLElement;
@@ -161,7 +202,7 @@ function enable(){
 
  scan();
  return ()=>{
-  stopPlanning();stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
+  stopNotices();stopPlanning();stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
   for(const h of roots.keys())remove(h);
  };
 }
