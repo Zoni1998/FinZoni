@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finzoni-cache-v67';
+const CACHE_NAME = 'finzoni-cache-v68';
 const urlsToCache = [
   './',
   './index.html',
@@ -8,11 +8,13 @@ const urlsToCache = [
   './assets/finzoni-192.png',
   './assets/finzoni-512.png',
   './finzoni-app.css?v=23',
+  './finzoni-theme-picker.css?v=1',
+  './finzoni-theme-picker.js?v=1',
   './finzoni-nav-gesture.js?v=2',
   './finzoni-liquid-glass.css?v=2',
-  './finzoni-liquid-glass.mjs?v=10',
-  './finzoni-glass-live/controls.css?v=8',
-  './finzoni-glass-live/controls.js?v=8',
+  './finzoni-liquid-glass.mjs?v=11',
+  './finzoni-glass-live/controls.css?v=9',
+  './finzoni-glass-live/controls.js?v=9',
   './assets/vendor/liquid-glass/engine.mjs?v=eb79ea7',
   './finzoni-alerts.js?v=1',
   './finzoni-reply.js?v=1',

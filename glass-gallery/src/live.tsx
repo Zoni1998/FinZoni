@@ -192,7 +192,7 @@ function enableNoticeGlass(){
  const morph=window.CSS?.supports?.('transition-behavior: allow-discrete');
  const popupRoot=morph?createRoot(document.createElement('div')):undefined;
  popupRoot?.render(<NoticeMorph panel={panel} bell={bell}/>);
- const selectors='#btnPrivacy,#btnExport,#btnImport,#notificationsPanel .notifications-close,#notificationsBody .fz-alert-open,#notificationsBody .fz-alert-actions button'+(morph?'':',#btnNotifications');
+ const selectors='#btnPrivacy,#btnExport,#btnImport,#fzThemeTrigger,#notificationsPanel .notifications-close,#notificationsBody .fz-alert-open,#notificationsBody .fz-alert-actions button'+(morph?'':',#btnNotifications');
  const optics=new Map<HTMLElement,Root>();
  const rootNode=panel.closest('.main-header')??panel.parentElement;
  if(!rootNode)return ()=>{};
