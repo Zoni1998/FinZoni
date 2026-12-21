@@ -10,10 +10,10 @@ test('live Liquid Glass uses self-hosted official components and leaves original
  assert.match(adapter,/const materials = '\.fz-engine-tab'/);
  assert.doesNotMatch(island,/localStorage|sessionStorage|fetch\(|innerHTML|window\.app/);
  for(const p of ['controls.css','controls.js']){
-  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=8'));
+  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=9'));
   assert.ok(fs.statSync('finzoni-glass-live/'+p).size>200);
  }
- assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=8"\)/);
+ assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=9"\)/);
  assert.doesNotMatch(read('glass-gallery/src/live.css'),/preflight\.css/);
 });
 test('official bottom tabs replace the legacy gesture only while the island is mounted',()=>{
