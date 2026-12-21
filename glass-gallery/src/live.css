@@ -167,3 +167,26 @@ body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
 }
 /* Zoni already hides while notifications are open; hide its decorative optics too. */
 body.notifications-open > .fz-live-optics { visibility:hidden; }
+
+/* The official popup supplies the growing/melting shape. Native DOM keeps rows, focus and actions. */
+#btnNotifications[data-fz-notice-morph-anchor] {
+ isolation:isolate; border-radius:13px;
+ background-color:var(--fz-notice-button);
+}
+#btnNotifications[data-fz-notice-morph-anchor] > :is(svg,#notificationBadge) { transition:opacity .14s ease; }
+#btnNotifications[data-fz-notice-morph-anchor][data-glass-morphing] > :is(svg,#notificationBadge) { opacity:0; }
+#notificationsPanel[data-fz-notice-morph]:not([data-glass-off]) {
+ opacity:1; transform:none; background:transparent; border-color:transparent; box-shadow:none;
+ -webkit-backdrop-filter:none; backdrop-filter:none;
+ transition:display 580ms allow-discrete;
+}
+#notificationsPanel[data-fz-notice-morph]:not([data-glass-off]) .notifications-header {
+ background:transparent; border-color:color-mix(in srgb,var(--fz-border) 80%,transparent);
+}
+#notificationsPanel[data-fz-notice-morph]:not([data-glass-off]) :is(.notifications-header,.notifications-body) {
+ color:var(--fz-text);
+}
+#tab-dashboard [data-fz-home-motion] { position:relative; isolation:isolate; }
+#tab-dashboard [data-fz-home-motion][data-glass-ready]:hover { transform:none; }
+#tab-dashboard [data-fz-home-motion] > :is(svg,span,small) { position:relative; }
+#tab-dashboard [data-fz-home-motion]:focus-visible { outline:2px solid var(--fz-primary); outline-offset:3px; }

@@ -4,6 +4,7 @@ import {createPortal} from 'react-dom';
 import {createRoot, type Root} from 'react-dom/client';
 import {GlassButton} from './components/liquid-glass/glass-button';
 import {GlassLayer} from './components/liquid-glass/glass-layer';
+import {GlassPopupAnchor,GlassPopupSurface,useGlassPopup} from './components/liquid-glass/glass-popup';
 import {GlassBadge} from './components/liquid-glass/glass-badge';
 import {GlassTabs} from './components/liquid-glass/glass-tabs';
 import {Switch} from './components/liquid-glass/controls/Switch';
@@ -143,11 +144,51 @@ function enablePlanningTabs(){
   if(focused)buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.focus();
  };
 }
+/** Use the actual vendor popup renderer on our existing accessible modal lifecycle. */
+function NoticeMorph({panel,bell}:{panel:HTMLElement,bell:HTMLElement}){
+ const popup=useGlassPopup({opening:'morph',from:'bottom',tempo:'quick'});
+ useLayoutEffect(()=>{
+  const contents=[...panel.querySelectorAll<HTMLElement>(':scope > .notifications-header,:scope > .notifications-body')];
+  for(const element of contents) element.dataset.glassList='';
+  panel.dataset.glassPopup='';panel.dataset.fzNoticeMorph='';
+  bell.dataset.glassHost='';bell.dataset.fzNoticeMorphAnchor='';
+  const sync=()=>{
+   const open=panel.classList.contains('is-open');
+   panel.toggleAttribute('data-open',open);
+   panel.toggleAttribute('data-ending-style',!open);
+  };
+  sync();const observer=new MutationObserver(sync);observer.observe(panel,{attributeFilter:['class']});
+  return()=>{observer.disconnect();
+   for(const element of contents)delete element.dataset.glassList;
+   for(const name of ['data-glass-popup','data-fz-notice-morph','data-open','data-ending-style','data-glass-off'])panel.removeAttribute(name);
+   delete bell.dataset.glassHost;delete bell.dataset.fzNoticeMorphAnchor;
+  };
+ },[panel,bell]);
+ return <>{createPortal(<GlassPopupAnchor popup={popup}/>,bell)}{createPortal(<GlassPopupSurface popup={popup}/>,panel)}</>;
+}
+
+function enableHomeMotion(){
+ const controls=[...document.querySelectorAll<HTMLElement>('#tab-dashboard .fz-home-actions > button,#tab-dashboard > div .fz-plan-entry,#tab-dashboard > .fz-plan-entry')];
+ const active=new Map<HTMLElement,Root>();
+ const io=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting&&!active.has(target as HTMLElement)){
+   const el=target as HTMLElement,root=createRoot(document.createElement('div'));active.set(el,root);
+   el.dataset.glassHost='';el.dataset.fzHomeMotion='';
+   root.render(createPortal(<GlassLayer material="tinted" pull/>,el));
+  }
+ });
+ controls.forEach(el=>io.observe(el));
+ return()=>{io.disconnect();for(const [el,root] of active){root.unmount();delete el.dataset.glassHost;delete el.dataset.fzHomeMotion;}};
+}
+
 /** Render official optical layers into the original controls; no reimplemented actions. */
 function enableNoticeGlass(){
  const panel=document.getElementById('notificationsPanel'),bell=document.getElementById('btnNotifications');
  if(!panel||!bell)return ()=>{};
- const selectors='#btnPrivacy,#btnNotifications,#btnExport,#btnImport,#notificationsPanel .notifications-close,#notificationsBody .fz-alert-open,#notificationsBody .fz-alert-actions button';
+ const morph=window.CSS?.supports?.('transition-behavior: allow-discrete');
+ const popupRoot=morph?createRoot(document.createElement('div')):undefined;
+ popupRoot?.render(<NoticeMorph panel={panel} bell={bell}/>);
+ const selectors='#btnPrivacy,#btnExport,#btnImport,#notificationsPanel .notifications-close,#notificationsBody .fz-alert-open,#notificationsBody .fz-alert-actions button'+(morph?'':',#btnNotifications');
  const optics=new Map<HTMLElement,Root>();
  const rootNode=panel.closest('.main-header')??panel.parentElement;
  if(!rootNode)return ()=>{};
@@ -177,14 +218,14 @@ function enableNoticeGlass(){
  const panelState=new MutationObserver(origin);panelState.observe(panel,{attributeFilter:['class']});
  window.addEventListener('resize',origin,{passive:true});scan();origin();
  return ()=>{
-  changes.disconnect();panelState.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',origin);
+  popupRoot?.unmount();changes.disconnect();panelState.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',origin);
   for(const [el,root] of optics){root.unmount();delete el.dataset.glassHost;delete el.dataset.fzNoticeGlass;}
   panel.style.removeProperty('--fz-notice-origin');
  };
 }
 function enable(){
  if(!getGlassEngine()||!window.IntersectionObserver||!window.ResizeObserver)return ()=>{};
- const stopTabs=enableTabs(),stopPlanning=enablePlanningTabs(),stopNotices=enableNoticeGlass();
+ const stopTabs=enableTabs(),stopPlanning=enablePlanningTabs(),stopNotices=enableNoticeGlass(),stopHomeMotion=enableHomeMotion();
  const observed=new Set<HTMLElement>();
  const intersection=new IntersectionObserver(events=>{for(const {target,isIntersecting} of events){
   const h=target as HTMLElement;
@@ -202,7 +243,7 @@ function enable(){
 
  scan();
  return ()=>{
-  stopNotices();stopPlanning();stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
+  stopHomeMotion();stopNotices();stopPlanning();stopTabs();updates.disconnect();intersection.disconnect();cancelAnimationFrame(token);document.removeEventListener('focusout',onFocusOut);
   for(const h of roots.keys())remove(h);
  };
 }
