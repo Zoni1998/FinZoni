@@ -31,7 +31,11 @@
   picker.addEventListener('beforetoggle', event => { if (event.newState === 'open') position(); });
   picker.addEventListener('toggle', () => {
     trigger.setAttribute('aria-expanded', String(visible()));
-    if (visible()) picker.querySelector('input:checked')?.focus({preventScroll:true});
+    if (visible()) {
+      const current = picker.querySelector('input:checked');
+      current?.focus({preventScroll:true});
+      current?.closest('label')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
   });
   picker.addEventListener('change', event => {
     if (!radios.includes(event.target) || select.value === event.target.value) return;

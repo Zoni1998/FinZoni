@@ -461,6 +461,18 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && stopZoniViewport) closeModal('modalIA');
 });
 
+const FZ_THEMES = Object.freeze({
+  dark: {className:'', chrome:'#0b101b'},
+  light: {className:'theme-light', chrome:'#f4f6fb'},
+  amoled: {className:'theme-amoled', chrome:'#000000'},
+  onyx: {className:'theme-onyx', chrome:'#171510', premium:true},
+  petrol: {className:'theme-petrol', chrome:'#0e201e', premium:true},
+  porcelain: {className:'theme-light theme-porcelain', chrome:'#f6f1e8', premium:true},
+});
+function finzoniThemeKey(theme) {
+  return Object.hasOwn(FZ_THEMES, theme) ? theme : 'dark';
+}
+
 // ── MAIN APP ──
 class App {
   
@@ -824,12 +836,23 @@ constructor() {
   }
 
   changeTheme(theme) {
+    theme = finzoniThemeKey(theme);
     localStorage.setItem('findash_theme', theme);
     this.applyTheme(theme);
     if (this.dm?.data?.meses?.[this.currentMonth]) this.renderAll();
   }
 
   getChartColors() {
+    const root = document.documentElement;
+    const current = finzoniThemeKey(root.dataset.fzTheme);
+    if (FZ_THEMES[current].premium) {
+      const tokens = getComputedStyle(root);
+      const color = name => tokens.getPropertyValue('--fz-' + name).trim();
+      return {
+        text: color('muted'), grid: color('border'), tooltipBg: color('card'),
+        tooltipText: color('text'), tooltipBorder: color('field-edge')
+      };
+    }
     const isLight = document.documentElement.classList.contains('theme-light');
     const isAmoled = document.documentElement.classList.contains('theme-amoled');
     return {
@@ -842,13 +865,9 @@ constructor() {
   }
 
   applyTheme(theme) {
-    if (theme === 'light') {
-      document.documentElement.className = 'theme-light';
-    } else if (theme === 'amoled') {
-      document.documentElement.className = 'theme-amoled';
-    } else {
-      document.documentElement.className = '';
-    }
+    theme = finzoniThemeKey(theme);
+    document.documentElement.className = FZ_THEMES[theme].className;
+    document.documentElement.dataset.fzTheme = theme;
 
     const selector = document.getElementById('themeSelector');
     if (selector) selector.value = theme;
@@ -861,7 +880,7 @@ constructor() {
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'amoled' ? '#000000' : (theme === 'light' ? '#f4f6fb' : '#0b101b'));
+      themeMeta.setAttribute('content', FZ_THEMES[theme].chrome);
     }
   }
 

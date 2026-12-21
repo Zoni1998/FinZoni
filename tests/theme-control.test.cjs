@@ -30,5 +30,38 @@ test('dashboard theme popover keeps other selectors and offline fallback intact'
   assert.match(js, /attributeFilter:\['class'\]/);
   assert.doesNotMatch(js, /localStorage/);
   assert.match(css, /@media\(prefers-reduced-motion:no-preference\)/);
-  for(const ext of ['js','css']) assert.ok(sw.includes(`finzoni-theme-picker.${ext}?v=1`));
+  assert.ok(sw.includes('finzoni-theme-picker.js?v=2'));
+  assert.ok(sw.includes('finzoni-theme-picker.css?v=1'));
+});
+
+test('premium palette choices are synchronized across all native and enhanced theme selectors',()=>{
+ const html=read('index.html'), css=read('finzoni-premium-themes.css'), sw=read('sw.js'), app=read('app.js');
+ for(const id of ['authThemeSelector','mainThemeSelector','themeSelector']) {
+  const part=html.split('id="'+id+'"')[1].split('</select>')[0];
+  for(const theme of ['dark','light','amoled','onyx','petrol','porcelain']) assert.ok(part.includes('value="'+theme+'"'));
+ }
+ for(const theme of ['onyx','petrol','porcelain']) {
+  assert.ok(html.includes('name="fz-header-theme" value="'+theme+'"'));
+  assert.ok(css.includes('.theme-'+theme));
+ }
+ assert.match(app,/className:'theme-light theme-porcelain'/);
+ assert.match(app,/Object.hasOwn\(FZ_THEMES, theme\)/);
+ assert.ok(sw.includes('finzoni-premium-themes.css?v=1'));
+});
+
+test('premium palette tokens keep text, status and primary actions readable',()=>{
+ const css=read('finzoni-premium-themes.css');
+ const luminance=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+  .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+  .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+ for(const key of ['onyx','petrol','porcelain']) {
+  const block=css.split(':root.theme-'+key+' {')[1].split('}')[0];
+  const tokens=Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[\da-f]{6})(?=;)/gi)].map(([,k,v])=>[k,v]));
+  for(const ink of ['text','muted','subtle','positive','negative','primary']) {
+   assert.ok(contrast(tokens['fz-'+ink],tokens['fz-card'])>=4.5,key+' '+ink);
+  }
+  assert.ok(contrast('#ffffff',tokens['fz-action'])>=4.5,key+' primary button');
+  assert.ok(contrast(tokens['fz-field-edge'],tokens['bg-input'])>=3,key+' field edge');
+ }
 });
