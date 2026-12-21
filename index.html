@@ -69,6 +69,9 @@
           <option value="dark">Escuro</option>
           <option value="amoled">AMOLED</option>
           <option value="light">Claro</option>
+          <option value="onyx">Ônix Dourado</option>
+          <option value="petrol">Verde Petróleo</option>
+          <option value="porcelain">Porcelana</option>
         </select>
       </div>
     </div>
@@ -221,9 +224,13 @@
               <option value="dark">Escuro</option>
               <option value="light">Claro</option>
               <option value="amoled">AMOLED</option>
+              <option value="onyx">Ônix Dourado</option>
+              <option value="petrol">Verde Petróleo</option>
+              <option value="porcelain">Porcelana</option>
             </select>
             <button type="button" hidden id="fzThemeTrigger" popovertarget="fzThemePicker" aria-expanded="false" aria-controls="fzThemePicker" title="Tema da interface">
               <svg data-theme-glyph="dark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14a8.5 8.5 0 0 1-10.4-10.4A8.5 8.5 0 1 0 20.4 14Z"/></svg><svg data-theme-glyph="light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg data-theme-glyph="amoled" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="3"/><path d="M11 17.5h2"/><circle cx="12" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg>
+              <svg data-theme-glyph="onyx" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 9-9 9-9-9Z"/><path d="M8 12h8"/></svg><svg data-theme-glyph="petrol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3.5 0 3.1-12 16-12-1 8-5.3 11-12 10m4-4-5 5"/></svg><svg data-theme-glyph="porcelain" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM7 9h10m-10 3h7m-7 3h5"/></svg>
               <span id="fzCurrentTheme">Escuro</span>
               <svg class="fz-theme-chevron" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
             </button>
@@ -246,6 +253,24 @@
                   <input type="radio" name="fz-header-theme" value="amoled">
                   <span class="fz-theme-swatch"><svg data-theme-glyph="amoled" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="3"/><path d="M11 17.5h2"/><circle cx="12" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg></span>
                   <span class="fz-theme-option-copy"><strong>AMOLED</strong><small>Preto puro</small></span>
+                  <svg class="fz-theme-check" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4.5 10l3.5 3.5 7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </label>
+                <label class="fz-theme-option" data-theme-option="onyx">
+                  <input type="radio" name="fz-header-theme" value="onyx">
+                  <span class="fz-theme-swatch"><svg data-theme-glyph="onyx" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 9-9 9-9-9Z"/><path d="M8 12h8"/></svg></span>
+                  <span class="fz-theme-option-copy"><strong>Ônix Dourado</strong><small>Carvão e champanhe</small></span>
+                  <svg class="fz-theme-check" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4.5 10l3.5 3.5 7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </label>
+                <label class="fz-theme-option" data-theme-option="petrol">
+                  <input type="radio" name="fz-header-theme" value="petrol">
+                  <span class="fz-theme-swatch"><svg data-theme-glyph="petrol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3.5 0 3.1-12 16-12-1 8-5.3 11-12 10m4-4-5 5"/></svg></span>
+                  <span class="fz-theme-option-copy"><strong>Verde Petróleo</strong><small>Petróleo e sálvia</small></span>
+                  <svg class="fz-theme-check" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4.5 10l3.5 3.5 7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </label>
+                <label class="fz-theme-option" data-theme-option="porcelain">
+                  <input type="radio" name="fz-header-theme" value="porcelain">
+                  <span class="fz-theme-swatch"><svg data-theme-glyph="porcelain" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM7 9h10m-10 3h7m-7 3h5"/></svg></span>
+                  <span class="fz-theme-option-copy"><strong>Porcelana</strong><small>Marfim e bronze</small></span>
                   <svg class="fz-theme-check" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4.5 10l3.5 3.5 7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </label>
               </fieldset>
@@ -1311,6 +1336,9 @@
                 <option value="dark">Escuro (Padrão)</option>
                 <option value="amoled">Escuro AMOLED (Preto Profundo)</option>
                 <option value="light">Claro</option>
+                <option value="onyx">Ônix Dourado</option>
+                <option value="petrol">Verde Petróleo</option>
+                <option value="porcelain">Porcelana</option>
               </select>
             </div>
           </div>
@@ -1982,6 +2010,7 @@
   <link rel="stylesheet" href="finzoni-liquid-glass.css?v=2">
   <script type="module" src="finzoni-liquid-glass.mjs?v=12"></script>
   <link rel="stylesheet" href="finzoni-glass-live/controls.css?v=10">
+  <link rel="stylesheet" href="finzoni-premium-themes.css?v=1">
   <script src="finzoni-plan.js?v=1"></script>
   <script src="finzoni-insights.js?v=1"></script>
   <script src="finzoni-experience.js?v=1"></script>
@@ -1990,8 +2019,8 @@
   <script src="finzoni-workspace.js?v=2"></script>
   <script src="finzoni-alerts.js?v=1"></script>
   <script src="finzoni-reply.js?v=1"></script>
-  <script src="app.js?v=396"></script>
-  <script src="finzoni-theme-picker.js?v=1"></script>
+  <script src="app.js?v=397"></script>
+  <script src="finzoni-theme-picker.js?v=2"></script>
   <script src="finzoni-statement.js?v=4"></script>
 </body>
 </html>
