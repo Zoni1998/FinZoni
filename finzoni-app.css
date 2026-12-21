@@ -2113,7 +2113,8 @@ body::before, body::after, .auth-overlay::before, .auth-overlay::after { content
   }
   .main-header #mainThemeSelector { transition: none; }
   .fab-ia {
-    top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+    top: auto !important;
+    bottom: calc(87px + env(safe-area-inset-bottom, 0px)) !important;
     right: calc(15px + env(safe-area-inset-right, 0px)) !important;
     width: 44px !important;
     height: 44px !important;
