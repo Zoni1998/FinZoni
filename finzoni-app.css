@@ -1937,11 +1937,47 @@ body::before, body::after, .auth-overlay::before, .auth-overlay::after { content
 #authOverlay :is(.auth-reference-subtitle,.auth-input-icon,.auth-tab,.form-label,.auth-remember,.auth-security-note small,.auth-password-toggle) { color: var(--fz-muted); }
 #authOverlay .auth-input { font-size: 1rem; color: var(--fz-text); background: var(--bg-input); }
 #authOverlay .auth-input::placeholder { color: var(--fz-muted); opacity: 1; }
-#authOverlay .auth-primary-button, #authOverlay .auth-tab.active {
+#authOverlay .auth-tab.active {
   color: white !important;
   background: var(--fz-action) !important;
   box-shadow: none !important;
   border-radius: 12px;
+}
+/* Stable, bounded glass on the original wide submit. No GPU drag or outer plate. */
+#authOverlay .auth-primary-button {
+  --fz-auth-cta-face: linear-gradient(180deg, rgb(61 88 147 / .96), rgb(36 57 111 / .95));
+  --fz-auth-cta-edge: #839dce;
+  --fz-auth-cta-sheen: rgb(227 240 255 / .22);
+  min-height: 53px;
+  border-radius: 999px;
+  overflow: hidden;
+  color: #fff !important;
+  background: var(--fz-auth-cta-face) !important;
+  border: 1px solid var(--fz-auth-cta-edge);
+  box-shadow: inset 0 1px 0 var(--fz-auth-cta-sheen) !important;
+  font-weight: 720;
+  transform: none;
+  transition: filter .18s ease;
+}
+.theme-amoled #authOverlay .auth-primary-button {
+  --fz-auth-cta-face: linear-gradient(180deg, #3b5486, #222f51);
+  --fz-auth-cta-edge: #7e98ca;
+}
+.theme-light #authOverlay .auth-primary-button {
+  --fz-auth-cta-face: linear-gradient(180deg, #4265a9, #284987);
+  --fz-auth-cta-edge: #395b9b;
+}
+#authOverlay .auth-primary-button:focus-visible {
+  outline: 2px solid var(--fz-primary);
+  outline-offset: 3px;
+}
+#authOverlay .auth-primary-button:active:not(:disabled) { filter: brightness(.9); }
+#authOverlay .auth-primary-button:hover span { transform: none; }
+@media (hover:hover) {
+  #authOverlay .auth-primary-button:hover:not(:active):not(:disabled) { filter: brightness(1.07); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #authOverlay .auth-primary-button { transition: none; }
 }
 #authOverlay .auth-tab { min-height: 44px; }
 #authOverlay .auth-form-options a { color: var(--fz-primary); }

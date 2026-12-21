@@ -7,8 +7,6 @@
 /* App CSS remains authoritative. Third-party utility styles are layered and no preflight is loaded. */
 [data-fz-live-replaced] { display:none!important; }
 .fz-live-slot { display:contents; }
-.fz-live-slot .auth-primary-button[data-glass-host] { isolation:isolate; color:#fff; }
-.fz-live-slot .auth-primary-button[data-glass-ready] { background-color:#313f95; }
 .fz-live-zoni[data-glass-host] { isolation:isolate; background-color:var(--fz-card-raised,#252f56); }
 .fz-live-zoni[data-glass-ready] { color:var(--text-primary); }
 .fz-live-switch { display:inline-flex; align-items:center; min-height:44px; }
@@ -34,7 +32,6 @@
  #sidebarTabList[data-lens-ready] > .fz-side-lens { scale:1!important; }
 }
 /* Use the kit's clear material and pull, without layering the previous luminous fill over it. */
-.fz-live-slot .auth-primary-button[data-glass-host],
 .fz-live-zoni[data-glass-host] {
   background:rgb(100 128 213 / .18)!important;
   border:1px solid rgb(188 207 255 / .54)!important;
@@ -42,17 +39,9 @@
   box-shadow:0 6px 22px rgb(25 48 117 / .19)!important;
   overflow:visible;
 }
-.fz-live-slot .auth-primary-button[data-glass-ready],
 .fz-live-zoni[data-glass-ready] { background:transparent!important; border-color:transparent!important; }
-.fz-live-slot .auth-primary-button[data-glass-tone=light],
 .fz-live-zoni[data-glass-tone=light] { color:#18203f!important; }
-.fz-live-slot .auth-primary-button[data-glass-tone=dark],
 .fz-live-zoni[data-glass-tone=dark] { color:#f6f9ff!important; }
-.fz-live-optics { position:fixed; pointer-events:none; z-index:-1; isolation:isolate; border-radius:18px; background:#2a3a69; overflow:hidden; }
-:root.theme-light .fz-live-optics { background:#dce6fc; }
-.fz-live-optics b { position:absolute; display:block; width:40%; height:24%; border-radius:999px; background:#6a81cb; left:5%; top:51%; transform:rotate(-12deg); opacity:.24; }
-.fz-live-optics b:nth-child(2) { left:39%; top:32%; background:#a49cfa; }
-.fz-live-optics b:nth-child(3) { left:71%; top:53%; background:#86bff4; opacity:.35; }
 #tab-despesas .fz-live-paid-native { color:#e3fff2; }
 :root.theme-light #tab-despesas .fz-live-paid-native { color:#15533b; }
 /* Only the official tabs draw the indicator when enhanced. The old rail remains the offline/low-motion fallback. */
@@ -78,13 +67,10 @@
   appearance:none; background:transparent; border:0; box-shadow:none;
  }
 }
-#authOverlay .fz-live-slot .auth-primary-button[data-glass-host][data-glass-ready],
 body .fz-live-slot .fz-live-zoni[data-glass-host][data-glass-ready] {
  background:transparent!important; border-color:transparent!important; box-shadow:none!important;
 }
-#authOverlay .fz-live-slot .auth-primary-button[data-glass-tone=light],
 body .fz-live-slot .fz-live-zoni[data-glass-tone=light] { color:#162241!important; }
-#authOverlay .fz-live-slot .auth-primary-button[data-glass-tone=dark],
 body .fz-live-slot .fz-live-zoni[data-glass-tone=dark] { color:#f7f9ff!important; }
 body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
 #fzLiveZoni[data-glass-host][data-glass-ready] {
@@ -165,8 +151,6 @@ body .fz-live-slot .fz-live-zoni[data-glass-tone] svg { color:inherit; }
  }
  #notificationsPanel .notifications-header { background:color-mix(in srgb,var(--fz-card-raised) 64%,transparent); }
 }
-/* Zoni already hides while notifications are open; hide its decorative optics too. */
-body.notifications-open > .fz-live-optics { visibility:hidden; }
 
 /* The official popup supplies the growing/melting shape. Native DOM keeps rows, focus and actions. */
 #btnNotifications[data-fz-notice-morph-anchor] {

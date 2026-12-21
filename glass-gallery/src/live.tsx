@@ -1,5 +1,5 @@
 /** Progressive React islands on existing native controls. No financial data or app state is copied. */
-import {useLayoutEffect,useRef,useSyncExternalStore} from 'react';
+import {useLayoutEffect,useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
 import {createRoot, type Root} from 'react-dom/client';
 import {GlassButton} from './components/liquid-glass/glass-button';
@@ -11,7 +11,7 @@ import {Switch} from './components/liquid-glass/controls/Switch';
 import {getGlassEngine} from './components/liquid-glass/engine';
 import './live.css';
 
-const SELECTOR='.auth-entry .auth-primary-button,.fab-ia:not(.fz-live-zoni),#fzPrivacy,.fz-paid-tag';
+const SELECTOR='.fab-ia:not(.fz-live-zoni),#fzPrivacy,.fz-paid-tag';
 const preference=matchMedia('(prefers-reduced-motion: reduce),(prefers-reduced-transparency: reduce),(prefers-contrast: more),(forced-colors: active)');
 const roots=new Map<HTMLElement,{slot:HTMLElement,root:Root}>();
 function theme(){return document.documentElement.classList.contains('theme-light')?'light':'dark';}
@@ -36,21 +36,6 @@ function PrivacyControl({source}:{source:HTMLElement}){
   <Ready source={source}/>
  </span>;
 }
-function SafeOptics(){
- // Move only a decorative, text-free strip behind this button. The original sensitive layers
- // stay data-glass-skip. The kit samples its own local DOM; no image or data leaves the browser.
- const anchor=useRef<HTMLSpanElement>(null);
- useLayoutEffect(()=>{
-  const origin=anchor.current,button=origin?.previousElementSibling;
-  if(!origin||!(button instanceof HTMLElement))return;
-  const art=document.createElement('i');art.className='fz-live-optics';art.setAttribute('aria-hidden','true');
-  art.append(document.createElement('b'),document.createElement('b'),document.createElement('b'));document.body.prepend(art);
-  const update=()=>{const r=button.getBoundingClientRect();Object.assign(art.style,{display:r.width&&r.height?'block':'none',left:r.left-8+'px',top:r.top-8+'px',width:r.width+16+'px',height:r.height+16+'px'});};
-  const ro=new ResizeObserver(update);ro.observe(button);addEventListener('scroll',update,{passive:true,capture:true});addEventListener('resize',update,{passive:true});update();
-  return()=>{ro.disconnect();removeEventListener('scroll',update,{capture:true});removeEventListener('resize',update);art.remove();};
- },[]);
- return <span hidden ref={anchor}/>;
-}
 function ZoniControl({source}:{source:HTMLElement}){
  const shade=useSyncExternalStore(watchTheme,theme,theme);
  return <>
@@ -65,8 +50,7 @@ function LiveControl({source}:{source:HTMLElement}){
   <GlassBadge className="fz-live-paid-native" speed={0.13} tint={0.86}>Pago</GlassBadge><Ready source={source}/>
  </>;
  if(source.matches('.fab-ia'))return <ZoniControl source={source}/>;
- // It is a real native submit rendered by GlassButton. Keep validation, form events, errors and password managers.
- return <><GlassButton type="submit" material="clear" tint={0.32} size="lg" className={source.className+' rounded-xl'}>{source.textContent?.trim()}</GlassButton><SafeOptics/><Ready source={source}/></>;
+ return null;
 }
 
 function mount(source:HTMLElement){
