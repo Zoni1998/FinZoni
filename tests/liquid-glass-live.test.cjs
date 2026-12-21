@@ -3,17 +3,16 @@ const read=p=>fs.readFileSync(p,'utf8');
 test('live Liquid Glass uses self-hosted official components and leaves original actions in place',()=>{
  const html=read('index.html'), sw=read('sw.js'), adapter=read('finzoni-liquid-glass.mjs'), island=read('glass-gallery/src/live.tsx');
  for(const name of ['GlassButton','GlassBadge','GlassTabs','Switch']) assert.match(island, new RegExp('<'+name+'\\b'));
- assert.match(island,/<GlassButton type="submit"/);
  assert.match(island,/className="fab-ia fz-live-zoni/);
  assert.doesNotMatch(island,/sidebarTabList/);
  assert.match(html,/<main class="main-content" data-glass-skip>/);
  assert.match(adapter,/const materials = '\.fz-engine-tab'/);
  assert.doesNotMatch(island,/localStorage|sessionStorage|fetch\(|innerHTML|window\.app/);
  for(const p of ['controls.css','controls.js']){
-  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=9'));
+  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=10'));
   assert.ok(fs.statSync('finzoni-glass-live/'+p).size>200);
  }
- assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=9"\)/);
+ assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=10"\)/);
  assert.doesNotMatch(read('glass-gallery/src/live.css'),/preflight\.css/);
 });
 test('official bottom tabs replace the legacy gesture only while the island is mounted',()=>{
@@ -60,7 +59,6 @@ test('floating Zoni is one clear glass control, without a second decorative plat
  const a=source.slice(source.indexOf("function ZoniControl("),source.indexOf('function LiveControl('));
  assert.match(a,/GlassButton id="fzLiveZoni" material="clear"/);
  assert.doesNotMatch(a,/SafeOptics|pull=\{false\}/);
- assert.match(source,/<GlassButton type="submit".*<SafeOptics\/>/);
 });
 
 test('official notification morph uses the existing trigger and protected panel and leaves native fallbacks',()=>{
@@ -81,4 +79,16 @@ test('night glass brightens ready toolbar optics without recoloring the light th
  require('node:assert/strict').match(sheet, /#btnNotifications\[data-fz-notice-morph-anchor\]:not\(\[data-glass-morphing\]\) > canvas/);
  require('node:assert/strict').match(sheet, /background:var\(--fz-night-glass-face\)!important/);
  require('node:assert/strict').match(sheet, /:root\.theme-amoled\s*\{\s*--fz-night-glass-face:/);
+});
+
+test('auth keeps one native submit per form, with a bounded glass edge rather than WebGL',()=>{
+ const html=read('index.html'), css=read('finzoni-app.css'), source=read('glass-gallery/src/live.tsx');
+ const buttons=html.match(/<button type="submit"[^>]*auth-primary-button[^>]*>/g);
+ assert.equal(buttons.length,4);
+ assert.ok(buttons.every(button=>!button.includes('btn-premium-glow')));
+ assert.doesNotMatch(source,/SafeOptics|auth-primary-button/);
+ const rule=css.match(/#authOverlay \.auth-primary-button \{([^}]+)\}/)[1];
+ assert.match(rule,/border-radius: 999px/);
+ assert.match(rule,/overflow: hidden/);
+ assert.match(rule,/border: 1px solid var\(--fz-auth-cta-edge\)/);
 });
