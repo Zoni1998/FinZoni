@@ -493,14 +493,20 @@ constructor() {
     }
   }
 
-  showAuthView(viewId) {
+  showAuthView(viewId, moveFocus = false) {
     const views = ['login', 'register', 'reset', 'update'];
     views.forEach(v => {
       const el = document.getElementById('auth' + v.charAt(0).toUpperCase() + v.slice(1) + 'View');
       if (el) el.style.display = 'none';
     });
     const target = document.getElementById('auth' + viewId.charAt(0).toUpperCase() + viewId.slice(1) + 'View');
-    if (target) target.style.display = 'block';
+    if (target) {
+      target.style.display = 'block';
+      if (moveFocus) {
+        document.getElementById('authOverlay')?.scrollTo({top: 0});
+        target.querySelector('h1')?.focus({preventScroll: true});
+      }
+    }
   }
 
   async checkSession() {
@@ -619,8 +625,8 @@ constructor() {
           document.getElementById('appContainer').classList.remove('loading-data');
           this.init();
         } else {
-          showToast('Conta criada! Por favor verifique seu email (ou desative a confirmação de E-mail no Supabase para login automático).', 'warning');
-          this.showAuthView('login');
+          showToast('Confira seu e-mail para confirmar o cadastro.', 'success');
+          this.showAuthView('login', true);
         }
       }
     } catch (e) {
@@ -643,7 +649,7 @@ constructor() {
         showToast('Erro ao enviar link: ' + error.message, 'error');
       } else {
         showToast('Link de recuperação enviado para seu e-mail!', 'success');
-        this.showAuthView('login');
+        this.showAuthView('login', true);
       }
     } catch (e) {
       console.error(e);
@@ -6175,6 +6181,7 @@ let app;
 document.addEventListener('DOMContentLoaded', () => {
   app = new App();
   window.app = app;
+  app.initTheme();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(registration => {
