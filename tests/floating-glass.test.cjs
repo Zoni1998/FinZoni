@@ -26,3 +26,10 @@ test('extra translucency and softer blur are scoped to the Zoni launcher',()=>{
   assert.match(fab,/--fz-glass-blur:\s*13px/);
   assert.doesNotMatch(css.match(/\.fz-bottom-nav\s*\{([^}]+)\}/)[1],/--fz-glass-zoni/);
 });
+
+test('mobile Zoni sits above the bottom navigation while desktop keeps its top anchor',()=>{
+  const css=read('finzoni-app.css');
+  const placement=css.slice(css.indexOf('/* Reserva espaço para a Zoni'),css.indexOf('#tab-dashboard .fz-home-actions .fz-home-secondary',css.indexOf('/* Reserva espaço para a Zoni')));
+  assert.match(placement,/\.fab-ia\s*\{\s*top: 26px !important;\s*bottom: auto/);
+  assert.match(placement,/@media \(max-width: 768px\)[\s\S]*?\.fab-ia\s*\{\s*top: auto !important;\s*bottom: calc\(87px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+});
