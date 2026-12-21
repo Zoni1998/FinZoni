@@ -51,16 +51,20 @@ function SafeOptics(){
  },[]);
  return <span hidden ref={anchor}/>;
 }
+function ZoniControl({source}:{source:HTMLElement}){
+ const shade=useSyncExternalStore(watchTheme,theme,theme);
+ return <>
+  <GlassButton id="fzLiveZoni" material="clear" tint={shade==='light'?0.3:0.55} className="fab-ia fz-live-zoni rounded-full" aria-label="Abrir assistente financeiro" title="Abrir assistente financeiro" onClick={()=>source.click()}>
+   <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#fz-zoni-glyph"/></svg><span aria-hidden="true">Zoni</span>
+  </GlassButton><Ready source={source}/>
+ </>;
+}
 function LiveControl({source}:{source:HTMLElement}){
  if(source.id==='fzPrivacy') return <PrivacyControl source={source}/>;
  if(source.matches('.fz-paid-tag'))return <>
   <GlassBadge className="fz-live-paid-native" speed={0.13} tint={0.86}>Pago</GlassBadge><Ready source={source}/>
  </>;
- if(source.matches('.fab-ia'))return <>
-  <GlassButton id="fzLiveZoni" material="clear" tint={0.3} className="fab-ia fz-live-zoni rounded-full" aria-label="Abrir assistente financeiro" title="Abrir assistente financeiro" onClick={()=>source.click()}>
-   <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#fz-zoni-glyph"/></svg><span aria-hidden="true">Zoni</span>
-  </GlassButton><Ready source={source}/>
- </>;
+ if(source.matches('.fab-ia'))return <ZoniControl source={source}/>;
  // It is a real native submit rendered by GlassButton. Keep validation, form events, errors and password managers.
  return <><GlassButton type="submit" material="clear" tint={0.32} size="lg" className={source.className+' rounded-xl'}>{source.textContent?.trim()}</GlassButton><SafeOptics/><Ready source={source}/></>;
 }

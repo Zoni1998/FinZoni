@@ -190,3 +190,48 @@ body.notifications-open > .fz-live-optics { visibility:hidden; }
 #tab-dashboard [data-fz-home-motion][data-glass-ready]:hover { transform:none; }
 #tab-dashboard [data-fz-home-motion] > :is(svg,span,small) { position:relative; }
 #tab-dashboard [data-fz-home-motion]:focus-visible { outline:2px solid var(--fz-primary); outline-offset:3px; }
+
+/* Dark glass gets a visible blue-grey material, not a brighter page. */
+@media (forced-colors:none) and (prefers-contrast:no-preference) and (prefers-reduced-transparency:no-preference) {
+ :root:not(.theme-light) {
+  --fz-night-glass-face:rgb(69 91 139 / .72);
+  --fz-night-glass-edge:rgb(153 177 231 / .57);
+  --fz-night-glass-ink:#f4f7ff;
+  --fz-night-zoni-tint:#5e78aa;
+ }
+ :root.theme-amoled {
+  --fz-night-glass-face:rgb(72 95 146 / .83);
+  --fz-night-glass-edge:rgb(163 186 240 / .65);
+  --fz-night-zoni-tint:#657eae;
+ }
+ :root:not(.theme-light) :is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport),
+ :root:not(.theme-light) #notificationsPanel :is(.notifications-close,.fz-alert-actions button) {
+  --fz-notice-button:var(--fz-night-glass-face);
+  color:var(--fz-night-glass-ink);
+ }
+ :root:not(.theme-light) :is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport):not([data-glass-ready]),
+ :root:not(.theme-light) #notificationsPanel :is(.notifications-close,.fz-alert-actions button):not([data-glass-ready]) {
+  background:var(--fz-night-glass-face)!important;
+  border:1px solid var(--fz-night-glass-edge)!important;
+ }
+ :root:not(.theme-light) #notificationsPanel .fz-alert-actions .fz-dismiss { color:#ffd3d4; }
+ :root:not(.theme-light) #fzLiveZoni { --glass-tint:var(--fz-night-zoni-tint); }
+ :root:not(.theme-light) .fab-ia:not(.fz-live-zoni) {
+  --fz-glass-surface:var(--fz-night-glass-face);
+  border-color:var(--fz-night-glass-edge)!important;
+ }
+ /* Bell has exactly one drawn rim. Brighten just its resting optical image,
+    not the moving popup and never the surrounding toolbar or the ink. */
+ :root:not(.theme-light) #btnNotifications[data-fz-notice-morph-anchor][data-glass-ready] {
+  background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+ }
+ :root:not(.theme-light) #btnNotifications[data-fz-notice-morph-anchor]:not([data-glass-morphing]) > canvas,
+ :root:not(.theme-light) :is(#btnPrivacy,#btnNotifications,#btnExport,#btnImport)[data-fz-notice-glass][data-glass-ready] > canvas,
+ :root:not(.theme-light) #notificationsPanel :is(.notifications-close,.fz-alert-actions button)[data-fz-notice-glass][data-glass-ready] > canvas {
+  filter:brightness(1.25) contrast(.72) saturate(.9);
+ }
+ :root:not(.theme-light) #tab-dashboard :is(.fz-home-secondary,.fz-plan-entry):not([data-glass-ready]) {
+  background-color:color-mix(in srgb,var(--fz-night-glass-face) 69%,var(--fz-card) 31%);
+  border-color:var(--fz-night-glass-edge);
+ }
+}

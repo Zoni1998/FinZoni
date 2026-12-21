@@ -10,10 +10,10 @@ test('live Liquid Glass uses self-hosted official components and leaves original
  assert.match(adapter,/const materials = '\.fz-engine-tab'/);
  assert.doesNotMatch(island,/localStorage|sessionStorage|fetch\(|innerHTML|window\.app/);
  for(const p of ['controls.css','controls.js']){
-  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=7'));
+  assert.ok(sw.includes('finzoni-glass-live/'+p+'?v=8'));
   assert.ok(fs.statSync('finzoni-glass-live/'+p).size>200);
  }
- assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=7"\)/);
+ assert.match(adapter,/import\("\.\/finzoni-glass-live\/controls\.js\?v=8"\)/);
  assert.doesNotMatch(read('glass-gallery/src/live.css'),/preflight\.css/);
 });
 test('official bottom tabs replace the legacy gesture only while the island is mounted',()=>{
@@ -57,7 +57,7 @@ test('notification optics preserve the native panel, alert data boundary and eye
 
 test('floating Zoni is one clear glass control, without a second decorative plate',()=>{
  const source=read('glass-gallery/src/live.tsx');
- const a=source.slice(source.indexOf(" if(source.matches('.fab-ia'))return <>"),source.indexOf(' // It is a real native submit'));
+ const a=source.slice(source.indexOf("function ZoniControl("),source.indexOf('function LiveControl('));
  assert.match(a,/GlassButton id="fzLiveZoni" material="clear"/);
  assert.doesNotMatch(a,/SafeOptics|pull=\{false\}/);
  assert.match(source,/<GlassButton type="submit".*<SafeOptics\/>/);
@@ -73,4 +73,12 @@ test('official notification morph uses the existing trigger and protected panel 
  assert.match(css,/#notificationsPanel\[data-fz-notice-morph\]:not\(\[data-glass-off\]\)/);
  assert.match(html,/id="notificationsPanel" data-glass-skip inert/);
  assert.match(island,/#tab-dashboard \.fz-home-actions > button/);
+});
+
+test('night glass brightens ready toolbar optics without recoloring the light theme or popup motion', () => {
+ const sheet = require('node:fs').readFileSync('glass-gallery/src/live.css','utf8').split('/* Dark glass gets')[1];
+ require('node:assert/strict').match(sheet, /:root:not\(\.theme-light\).*#btnExport.*\[data-fz-notice-glass\]\[data-glass-ready\] > canvas/);
+ require('node:assert/strict').match(sheet, /#btnNotifications\[data-fz-notice-morph-anchor\]:not\(\[data-glass-morphing\]\) > canvas/);
+ require('node:assert/strict').match(sheet, /background:var\(--fz-night-glass-face\)!important/);
+ require('node:assert/strict').match(sheet, /:root\.theme-amoled\s*\{\s*--fz-night-glass-face:/);
 });
